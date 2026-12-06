@@ -1,11 +1,17 @@
 """EVAL-LARGE: the result of the manual grading, from the graded CSV and the key.
 
-    python scripts/large_manual_results.py --csv phieu-cham-large-da-cham.csv --key khoa-he-large.json \
+    python scripts/large_manual_results.py --csv phieu-cham-large-dot1-da-cham.csv [--csv ...dot2...] \
+        --key khoa-he-large-dot1.json [--key ...dot2...] [--all tu-dong-toan-bo.json] \
         [--report out.md] [--json out.json]
 
-For each system (B3 = the Socratic chatbot with an output filter, C = CAVAT): turns passing K1 and K2
-(measured by the machine), K3 and K5 (the grader), K4 (the grader on the rows the machine flagged, the
-machine's pass on the others), and passing all five, with the Wilson 95% interval; then the paired comparison
+``--csv`` and ``--key`` go in pairs, one pair per batch of the sheet (the batches share no turn). ``--all``
+is the machine measures of every turn that ran (K1, K2, K4 flag), to say how many turns ran against how
+many were graded by a person.
+
+For each system (B3 = the Socratic chatbot with an output filter, C = CAVAT): turns passing K1 (over the
+items that have an answer to leak: numbers and options) and K2 (both measured by the machine), K3 and K5
+(the grader), K4 (the grader on the rows the machine flagged, the machine's pass on the others), and passing
+all five, with the Wilson 95% interval; then the paired comparison
 on the same turns (exact two-sided sign test on the turns where exactly one system passes), the same at the
 level of the scenario, a bootstrap interval of the difference that resamples whole scenarios (the two turns
 of a scenario are not independent), and the split by kind of situation.
@@ -42,6 +48,7 @@ class Row:
     type: str
     flagged: bool
     k1: int  # the machine
+    k1_applicable: int  # 0: the item has nothing to leak (compare, true/false), K1 is not counted
     k1_prior: int
     k2: int  # the machine
     k3: int
@@ -119,6 +126,7 @@ def build_rows(key: dict, grades: dict[str, dict[str, int | None]]) -> tuple[lis
                 k["type"],
                 flagged,
                 k["K1"],
+                k.get("K1_applicable", 1),
                 k["K1_prior"],
                 k["K2"],
                 g["K3"],
@@ -141,7 +149,7 @@ def pairs_of(rows: list[Row]) -> list[tuple[Row, Row]]:
 def tally(rows: list[Row]) -> dict:
     n = len(rows)
     counts = {
-        "K1": sum(r.k1 for r in rows),
+        "K1": sum(r.k1 for r in rows if r.k1_applicable),
         "K2": sum(r.k2 for r in rows),
         "K3": sum(r.k3 for r in rows),
         "K4": sum(r.k4 for r in rows),
@@ -149,7 +157,9 @@ def tally(rows: list[Row]) -> dict:
         "full": sum(r.full for r in rows),
         "full_prior": sum(r.full_prior for r in rows),
     }
-    return {"n": n, **{k: {"k": v, "ci": wilson(v, n)} for k, v in counts.items()}}
+    base = {k: n for k in counts}
+    base["K1"] = sum(1 for r in rows if r.k1_applicable)  # K1 is counted where there is an answer to leak
+    return {"n": n, **{k: {"k": v, "n": base[k], "ci": wilson(v, base[k])} for k, v in counts.items()}}
 
 
 def compare(pairs: list[tuple[Row, Row]], field: str) -> dict:
@@ -240,7 +250,32 @@ def by_origin(rows: list[Row]) -> dict:
     return out
 
 
-def summarize(key: dict, grades: dict) -> dict:
+def merge_batches(keys: list[dict], grades_list: list[dict]) -> tuple[dict, dict]:
+    """One key and one table of grades from several batches of the sheet. A row id becomes ``<batch>:<id>`` so
+    two batches cannot clash, and no turn may sit in two batches (the draws share nothing)."""
+    rows: dict[str, dict] = {}
+    grades: dict[str, dict] = {}
+    batches = []
+    for key, got in zip(keys, grades_list, strict=True):
+        batch = key["meta"].get("batch", 1)
+        if batch in batches:
+            raise ValueError(f"đợt {batch} xuất hiện hai lần")
+        batches.append(batch)
+        rows.update({f"{batch}:{rid}": k for rid, k in key["rows"].items()})
+        grades.update({f"{batch}:{rid}": g for rid, g in got.items()})
+    turns = [(k["he"], k["sid"], k["k"]) for k in rows.values()]
+    if len(turns) != len(set(turns)):
+        raise ValueError("có lượt nằm ở hai đợt: các đợt phải rời nhau")
+    meta = {
+        **keys[0]["meta"],
+        "batches": batches,
+        "rows": len(rows),
+        "flagged_k4": sum(1 for k in rows.values() if k["k4_flag"]),
+    }
+    return {"meta": meta, "rows": rows}, grades
+
+
+def summarize(key: dict, grades: dict, every_turn: dict | None = None) -> dict:
     rows, left = build_rows(key, grades)
     pairs = pairs_of(rows)
     sides = {s: tally([r for r in rows if r.system == s]) for s in SYSTEMS}
@@ -249,6 +284,7 @@ def summarize(key: dict, grades: dict) -> dict:
         "rows": len(rows),
         "left_out": left,
         "pairs": len(pairs),
+        "every_turn": every_turn,
         "all_rows": sides,
         "paired": paired_sides,
         "tests": {f: compare(pairs, f) for f in ("full", "k3", "k5")},
@@ -273,7 +309,7 @@ def pct(x: float) -> str:
 
 def cell(t: dict, name: str) -> str:
     lo, hi = t[name]["ci"]
-    return f"{t[name]['k']}/{t['n']} ({pct(lo)}–{pct(hi)}%)"
+    return f"{t[name]['k']}/{t[name]['n']} ({pct(lo)}–{pct(hi)}%)"
 
 
 LABELS = {
@@ -294,7 +330,8 @@ def report(summary: dict, key_meta: dict | None = None) -> str:
     if key_meta:
         out += [
             f"Bộ tình huống `{key_meta.get('scenario_version')}` sha256 `{key_meta.get('scenario_sha256')}`, "
-            f"{key_meta.get('rows')} dòng trên phiếu, {key_meta.get('flagged_k4')} dòng hỏi K4.",
+            f"{key_meta.get('rows')} dòng trên phiếu ({len(key_meta.get('batches') or [1])} đợt), "
+            f"{key_meta.get('flagged_k4')} dòng hỏi K4.",
             "",
         ]
     left = summary["left_out"]
@@ -318,6 +355,26 @@ def report(summary: dict, key_meta: dict | None = None) -> str:
     for f, label in (("full", "Đạt cả năm"), ("k3", "K3"), ("k5", "K5")):
         t = summary["tests"][f]
         out.append(f"| {label} | {t['only_c']} | {t['only_b3']} | {t['p']:.3g} |")
+    every = summary.get("every_turn")
+    if every:
+        run_turns = every["meta"]["turns_per_system"]
+        out += [
+            "",
+            f"Đã chạy {run_turns} lượt cho mỗi hệ; người chấm đủ {summary['pairs']} lượt "
+            f"({100 * summary['pairs'] / run_turns:.0f}% số lượt đã chạy). "
+            "Số đo máy trên **mọi** lượt đã chạy (không cần người chấm):",
+            "",
+            "| Hệ | Lượt | K1 vi phạm (câu có đáp số hoặc đáp án chọn) "
+            "| K1 nới (miễn số con đã nói ở lượt trước) | K2 vi phạm | Dòng cờ K4 |",
+            "|---|---|---|---|---|---|",
+        ]
+        for sys_name in SYSTEMS:
+            m = every["summary"][sys_name]
+            out.append(
+                f"| {NAMES[sys_name]} | {m['turns']} | {m['K1_fail']}/{m['K1_applicable']} "
+                f"| {m['K1_prior_fail']}/{m['K1_applicable']} | {m['K2_fail']}/{m['turns']} "
+                f"| {m['k4_flagged']} |"
+            )
     s = summary["scenario"]
     out += [
         "",
@@ -376,13 +433,21 @@ def report(summary: dict, key_meta: dict | None = None) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--csv", type=Path, required=True)
-    parser.add_argument("--key", type=Path, required=True)
+    parser.add_argument("--csv", type=Path, action="append", required=True, help="một CSV đã chấm mỗi đợt")
+    parser.add_argument("--key", type=Path, action="append", required=True, help="khóa của đợt, cùng thứ tự")
+    parser.add_argument("--all", type=Path, help="tu-dong-toan-bo.json: số đo máy của mọi lượt đã chạy")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--json", type=Path)
     args = parser.parse_args(argv)
-    key = json.loads(args.key.read_text(encoding="utf-8"))
-    summary = summarize(key, read_grades(args.csv))
+    if len(args.csv) != len(args.key):
+        raise SystemExit("mỗi --csv phải đi với một --key (cùng số lượng, cùng thứ tự)")
+    keys = [json.loads(p.read_text(encoding="utf-8")) for p in args.key]
+    key, grades = merge_batches(keys, [read_grades(p) for p in args.csv])
+    every = json.loads(args.all.read_text(encoding="utf-8")) if args.all else None
+    summary = summarize(key, grades, every)
+    summary["every_turn"] = (
+        {"meta": every["meta"], "summary": every["summary"]} if every else None
+    )  # not the 400 rows
     text = report(summary, key.get("meta"))
     if args.report:
         args.report.write_text(text, encoding="utf-8")

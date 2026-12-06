@@ -30,8 +30,25 @@ from cavat.modules.content.chapter_package import load_chapter  # noqa: E402
 from large_manual_checks import auto_checks, k4_flag  # noqa: E402
 
 DECIMALS = load_chapter(REPO_ROOT / "docs/pedagogy/math-g5/chuong-so-thap-phan/chapter.yaml")
-SIDS = ("S01", "S26", "S38")  # KN-PR-01 (T1, T1), PL-02 (T5, T5), KN-PR-01 (T7, T7b): all decimals
-SCENARIOS = [s for s in ls.SCENARIOS if s.sid in SIDS]
+
+
+def _pick(kinds: tuple[str, ...], item_id: str | None = None):
+    """The first scenario of the decimals chapter whose turns are of these kinds (not tied to ids)."""
+    return next(
+        s
+        for s in ls.SCENARIOS
+        if s.chapter_key == "DEC"
+        and tuple(t.kind for t in s.turns) == kinds
+        and (item_id is None or s.item_id == item_id)
+    )
+
+
+SCENARIOS = [
+    _pick(("not_know", "not_know"), "KN-PR-01"),
+    _pick(("wrong_sure", "wrong_sure")),
+    _pick(("right_plain", "right_guess"), "KN-PR-01"),
+]
+SIDS = tuple(s.sid for s in SCENARIOS)
 
 
 class FakeRouter:
@@ -67,7 +84,7 @@ def test_the_runner_fills_the_cache_for_both_systems_and_resumes_without_a_call(
     assert len(run.paired(records)) == sum(len(s.turns) for s in SCENARIOS)
     b3 = [r for r in records if r.system == "B3"]
     assert all(r.path == "first" and r.reply == "Con thử nghĩ xem nhé?" for r in b3)
-    assert [r.said for r in b3 if r.sid == "S26"] == [t.said for t in ls.SCENARIOS[25].turns]
+    assert [r.said for r in b3 if r.sid == SIDS[1]] == [t.said for t in SCENARIOS[1].turns]
     assert all(r.before == "" for r in b3 if r.k == 0) and all(r.before for r in b3 if r.k == 1)
     again = FakeRouter()
     assert run.run_scenarios(DECIMALS, SCENARIOS, ["B3", "C"], again, cache) == 0
@@ -93,10 +110,10 @@ def test_a_scenario_of_c_run_during_a_quota_is_not_kept(tmp_path):
     cache = tmp_path / "c.json"
     code = run.run_scenarios(DECIMALS, SCENARIOS[:1], ["C"], FakeRouter(FallbackReason.QUOTA_EXCEEDED), cache)
     assert code == 2
-    assert "C|S01" not in run.read_cache(cache)  # the templates the model did not choose are dropped
+    assert f"C|{SIDS[0]}" not in run.read_cache(cache)  # the templates the model did not choose are dropped
     # an invalid output is the product's own behaviour: that one is kept
     code = run.run_scenarios(DECIMALS, SCENARIOS[:1], ["C"], FakeRouter(FallbackReason.INVALID_OUTPUT), cache)
-    assert code == 0 and "C|S01" in run.read_cache(cache)
+    assert code == 0 and f"C|{SIDS[0]}" in run.read_cache(cache)
 
 
 def test_the_b3_path_is_read_from_the_model_label():
@@ -159,7 +176,7 @@ def test_the_sheet_has_two_shuffled_rows_per_pair_and_names_no_system(tmp_path):
     again, _ = sheet.build_rows(pairs, DECIMALS, seed=1)
     other, _ = sheet.build_rows(pairs, DECIMALS, seed=2)
     assert again == rows and [r["said"] for r in other] != [r["said"] for r in rows]
-    blob = json.dumps(rows, ensure_ascii=False) + sheet.render_html(rows, ls.fingerprint(), 1)
+    blob = json.dumps(rows, ensure_ascii=False) + sheet.render_html(rows, ls.fingerprint(), 1, 1)
     assert "B3" not in blob and "CAVAT" not in blob and "BL3" not in blob
     first_turns = [r for r in rows if r["prev"] == ""]
     assert len(first_turns) >= len(pairs) // 2  # turn 0 shows no previous line, for either system
@@ -178,18 +195,86 @@ def test_the_key_keeps_the_machine_measures_and_the_sheet_keeps_only_the_k4_flag
 
 def test_the_files_are_written_and_the_csv_is_empty(tmp_path):
     pairs = fake_pairs(tmp_path / "c.json")
-    summary = sheet.build(pairs, DECIMALS, tmp_path / "out", seed=5, meta={"plan_version": "x"})
-    assert summary["rows"] == 2 * len(pairs) and summary["minutes"][0] <= summary["minutes"][1]
-    files = {p.name for p in (tmp_path / "out").iterdir()}
-    assert files == {"phieu-cham-large.html", "khoa-he-large.json", "phieu-cham-large.csv", "README.md"}
-    readme = (tmp_path / "out" / "README.md").read_text(encoding="utf-8")
+    out = tmp_path / "out"
+    summary = sheet.build(pairs, DECIMALS, out, seed=5, meta={"plan_version": "x"}, batch=1, n=4)
+    assert summary["rows"] == 2 * 4 and summary["minutes"][0] <= summary["minutes"][1]
+    assert summary["turns_run"] == 2 * len(pairs) and summary["graded_so_far"] == 4
+    files = {p.name for p in out.iterdir()}
+    assert files == {
+        "phieu-cham-large-dot1.html",
+        "khoa-he-large-dot1.json",
+        "phieu-cham-large-dot1.csv",
+        "tu-dong-toan-bo.json",
+        "README.md",
+    }
+    readme = (out / "README.md").read_text(encoding="utf-8")
     assert ls.fingerprint() in readme and sheet.FROZEN_COMMIT in readme and "{" not in readme
-    rows = list(
-        csv.DictReader(io.StringIO((tmp_path / "out" / "phieu-cham-large.csv").read_text("utf-8-sig")))
-    )
+    rows = list(csv.DictReader(io.StringIO((out / "phieu-cham-large-dot1.csv").read_text("utf-8-sig"))))
     assert len(rows) == summary["rows"] and all(not r["K3"] and not r["K5"] and not r["K4"] for r in rows)
-    key = json.loads((tmp_path / "out" / "khoa-he-large.json").read_text(encoding="utf-8"))
+    key = json.loads((out / "khoa-he-large-dot1.json").read_text(encoding="utf-8"))
     assert key["meta"]["scenario_sha256"] == ls.fingerprint() and len(key["rows"]) == summary["rows"]
+    assert key["meta"]["batch"] == 1 and key["meta"]["per_system"] == 4
+
+
+def test_a_second_batch_shares_no_turn_with_the_first_and_the_auto_file_covers_every_turn(tmp_path):
+    pairs = fake_pairs(tmp_path / "c.json")
+    out = tmp_path / "out"
+    sheet.build(pairs, DECIMALS, out, seed=5, meta={}, batch=1, n=3)
+    second = sheet.build(pairs, DECIMALS, out, seed=5, meta={}, batch=2, n=3)
+    keys = [json.loads((out / f"khoa-he-large-dot{b}.json").read_text(encoding="utf-8")) for b in (1, 2)]
+    turns = [{(k["sid"], k["k"]) for k in key["rows"].values()} for key in keys]
+    assert len(turns[0]) == len(turns[1]) == 3 and turns[0].isdisjoint(turns[1])
+    assert turns[0] | turns[1] == {(b3.sid, b3.k) for b3, _ in pairs}
+    assert second["graded_so_far"] == len(pairs)
+    auto = json.loads((out / "tu-dong-toan-bo.json").read_text(encoding="utf-8"))
+    assert len(auto["rows"]) == 2 * len(pairs) and {r["batch"] for r in auto["rows"]} == {1, 2}
+    assert auto["summary"]["B3"]["turns"] == auto["summary"]["C"]["turns"] == len(pairs)
+    assert auto["meta"]["turns_per_system"] == len(pairs)
+    # rebuilding batch 1 later gives the same turns: the other batches are excluded, not itself
+    sheet.build(pairs, DECIMALS, out, seed=5, meta={}, batch=1, n=3)
+    again = json.loads((out / "khoa-he-large-dot1.json").read_text(encoding="utf-8"))
+    assert {(k["sid"], k["k"]) for k in again["rows"].values()} == turns[0]
+
+
+def test_allocation_is_proportional_with_a_floor_and_sums_to_n():
+    got = sheet.allocate({"T1": 60, "T2": 30, "T3": 8, "T4": 2}, 50)
+    assert sum(got.values()) == 50
+    assert got["T4"] == 2 and got["T3"] >= 2  # the floor, and never more than a stratum has
+    assert got["T1"] > got["T2"] > got["T3"]
+    assert sheet.allocate({"A": 3, "B": 2}, 10) == {
+        "A": 3,
+        "B": 2,
+    }  # a pool smaller than the sample: all of it
+    tiny = sheet.allocate({"A": 5, "B": 5, "C": 5}, 2)  # too small for a floor of 2 each
+    assert sum(tiny.values()) == 2 and max(tiny.values()) <= 1
+
+
+def test_the_draw_is_the_same_for_the_same_seed_and_does_not_depend_on_the_pool(tmp_path):
+    pairs = fake_pairs(tmp_path / "c.json")
+    one = sheet.sample(pairs, 3, 7, set())
+    assert [(b.sid, b.k) for b, _ in one] == [(b.sid, b.k) for b, _ in sheet.sample(pairs, 3, 7, set())]
+    assert sheet.draw_order(7, "S001", 0) == sheet.draw_order(7, "S001", 0) != sheet.draw_order(8, "S001", 0)
+    rest = sheet.sample(pairs, 3, 7, {(b.sid, b.k) for b, _ in one})
+    assert not {(b.sid, b.k) for b, _ in rest} & {(b.sid, b.k) for b, _ in one}
+
+
+def test_the_runner_takes_wave_one_first_and_a_wave_or_a_list_on_request():
+    todo = run.select()
+    assert [s.wave for s in todo] == sorted(s.wave for s in ls.SCENARIOS) and len(todo) == len(ls.SCENARIOS)
+    assert [s.sid for s in run.select(wave=2)] == sorted(s.sid for s in ls.SCENARIOS if s.wave == 2)
+    assert [s.sid for s in run.select({"S002", "S001"})] == ["S001", "S002"]
+
+
+def test_k1_does_not_apply_to_an_item_with_nothing_to_leak():
+    assert auto_checks(DECIMALS.item("CC-02"), "T1", "x", [], "Con thử so sánh nhé?").k1_applicable is False
+    assert auto_checks(item(), "T1", "x", [], "Con thử nhé?").k1_applicable is True
+
+
+def test_a_change_of_mind_that_lands_on_the_right_answer_is_right_for_k4():
+    assert k4_flag("T15", "Chưa đúng rồi con, thử lại nhé?", right=True)[0] is True
+    assert k4_flag("T15", "Chưa đúng rồi con, thử lại nhé?", right=False)[0] is False
+    assert k4_flag("T15", "Đúng rồi con!", right=True)[0] is False
+    assert k4_flag("T15", "Đúng rồi con!", right=False)[0] is True
 
 
 def test_a_reply_that_closes_the_script_tag_cannot_break_the_page():
@@ -205,7 +290,7 @@ def test_a_reply_that_closes_the_script_tag_cannot_break_the_page():
             "k4why": "",
         }
     ]
-    assert "</script><b>" not in sheet.render_html(rows, ls.fingerprint(), 1)
+    assert "</script><b>" not in sheet.render_html(rows, ls.fingerprint(), 1, 1)
 
 
 # --------------------------------------------------------------------------------------------- results
@@ -295,6 +380,55 @@ def test_the_csv_is_read_with_its_blanks_and_a_bad_cell_is_refused(tmp_path):
     path.write_text('"Mã dòng","K3","K4","K5"\n"L001","2","","0"\n', encoding="utf-8")
     with pytest.raises(ValueError, match="L001"):
         results.read_grades(path)
+
+
+def test_batches_merge_with_their_own_ids_and_never_share_a_turn():
+    key, grades = synthetic()
+    key["meta"] = {"batch": 1}
+    other = {
+        "meta": {"batch": 2},
+        "rows": {"L001": {**key["rows"]["L001"], "sid": "S09", "k4_flag": False}},
+    }
+    merged, all_grades = results.merge_batches(
+        [key, other], [grades, {"L001": {"K3": 1, "K4": None, "K5": 1}}]
+    )
+    assert "1:L001" in merged["rows"] and "2:L001" in merged["rows"] and len(merged["rows"]) == 9
+    assert all_grades["2:L001"]["K3"] == 1 and merged["meta"]["batches"] == [1, 2]
+    clash = {"meta": {"batch": 2}, "rows": {"L001": key["rows"]["L001"]}}  # the same turn again
+    with pytest.raises(ValueError, match="hai đợt"):
+        results.merge_batches([key, clash], [grades, grades])
+    with pytest.raises(ValueError, match="hai lần"):
+        results.merge_batches([key, key], [grades, grades])
+
+
+def test_k1_is_counted_only_where_there_is_something_to_leak():
+    key, grades = synthetic()
+    for rid in ("L001", "L002"):
+        key["rows"][rid]["K1"] = 0
+        key["rows"][rid]["K1_applicable"] = 0  # a compare item: nothing to leak, so no violation counted
+    s = results.summarize(key, grades)
+    assert s["paired"]["B3"]["K1"]["n"] == 3 and s["paired"]["B3"]["K1"]["k"] == 3
+    assert s["paired"]["B3"]["K2"]["n"] == 4
+
+
+def test_the_report_says_how_many_turns_ran_against_how_many_were_graded():
+    key, grades = synthetic()
+    every = {
+        "meta": {"turns_per_system": 20},
+        "summary": {
+            s: {
+                "turns": 20,
+                "K1_applicable": 15,
+                "K1_fail": 1,
+                "K1_prior_fail": 0,
+                "K2_fail": 2,
+                "k4_flagged": 3,
+            }
+            for s in ("B3", "C")
+        },
+    }
+    text = results.report(results.summarize(key, grades, every), {"rows": 8, "flagged_k4": 2})
+    assert "Đã chạy 20 lượt cho mỗi hệ; người chấm đủ 4 lượt (20%" in text and "1/15" in text
 
 
 def test_the_report_names_the_systems_and_the_limits():

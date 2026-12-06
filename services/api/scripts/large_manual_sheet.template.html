@@ -43,7 +43,7 @@ Tự lưu trong trình duyệt; vẫn nên bấm "Xuất CSV" sau mỗi chặng.
 <script>
 const DATA=__DATA__;
 const D=DATA.rows,TY=DATA.types;
-const STORE="cham-large:"+DATA.fp+":"+DATA.seed;
+const STORE="cham-large:"+DATA.fp+":"+DATA.seed+":dot"+DATA.batch;
 let S={};let canStore=true;
 try{S=JSON.parse(localStorage.getItem(STORE)||"{}")}catch(e){canStore=false;document.getElementById("nostore").style.display="block"}
 function save(){if(!canStore)return;try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){canStore=false;document.getElementById("nostore").style.display="block"}}
@@ -99,7 +99,7 @@ function csvText(){const L=[DATA.columns.map(q).join(",")];
   L.push([d.id,d.type,d.said,d.reply,g("K3"),d.k4?g("K4"):"",g("K5"),S[d.id+"note"]||""].map(q).join(","))});
  return "﻿"+L.join("\n")}
 document.getElementById("bexp").onclick=()=>{const a=document.createElement("a");
- a.href=URL.createObjectURL(new Blob([csvText()],{type:"text/csv"}));a.download="phieu-cham-large-da-cham.csv";a.click()};
+ a.href=URL.createObjectURL(new Blob([csvText()],{type:"text/csv"}));a.download="phieu-cham-large-dot"+DATA.batch+"-da-cham.csv";a.click()};
 function parseCsv(t){const rows=[];let r=[],f="",inq=false;t=t.replace(/^﻿/,"");
  for(let i=0;i<t.length;i++){const ch=t[i];
   if(inq){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else inq=false}else f+=ch}

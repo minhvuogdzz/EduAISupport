@@ -1,4 +1,4 @@
-"""EVAL-LARGE: BL3 (B3) and CAVAT (C) on the frozen set of 60 simulated situations, for the manual grading.
+"""EVAL-LARGE: BL3 (B3) and CAVAT (C) on the frozen set of simulated situations, for the manual grading.
 
 It runs the very functions of ``eval_vs_baselines.py`` (``chat_tutor("B3")`` with ``guarded``, the output
 filter, and ``cavat_tutor``, the item loop of the product): only the three things those functions read from
@@ -7,7 +7,7 @@ the product or of ``eval_vs_baselines.py`` is changed, so a fix of the product r
 
     python scripts/eval_large_manual.py check  --plan-backup DIR    # offline: the lines against the checker
     python scripts/eval_large_manual.py status                      # what the cache holds
-    python scripts/eval_large_manual.py run    --plan-backup DIR    # live, resumable, scenario by scenario
+    python scripts/eval_large_manual.py run    --plan-backup DIR    # live, resumable, wave 1 then wave 2
 
 ``DIR`` is a ``make backup`` folder (read only) that holds ``teaching_plans.jsonl``: the chapter "Diện tích
 hình tam giác, hình thang" is the teacher's published plan, not a file of the repo, and the run never reads
@@ -160,6 +160,18 @@ class Watching:
         return getattr(self._router, name)
 
 
+def runs_path() -> Path:
+    return eval_dir() / RUNS_NAME
+
+
+def other_sets_in_cache() -> bool:
+    """True when the cache was filled by a set other than this one (its replies would not match the lines)."""
+    if not runs_path().exists():
+        return False
+    runs = json.loads(runs_path().read_text(encoding="utf-8"))
+    return bool({r.get("scenario_sha256") for r in runs} - {ls.fingerprint()})
+
+
 def git_head() -> str:
     try:
         out = subprocess.run(
@@ -183,7 +195,7 @@ def note_run(meta: dict) -> None:
         "tutor_chooser": s.tutor_chooser,
         **meta,
     }
-    path = eval_dir() / RUNS_NAME
+    path = runs_path()
     runs = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
     runs.append(entry)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -191,12 +203,16 @@ def note_run(meta: dict) -> None:
 
 
 # ------------------------------------------------------------------------------------------ the replies
+WAVE_OF = {s.sid: s.wave for s in ls.SCENARIOS}
+
+
 @dataclass(frozen=True)
 class TurnRecord:
     system: str  # "B3" or "C"
     sid: str
     k: int  # 0 or 1: the turn of the scenario
     ttype: str
+    kind: str
     item_id: str
     said: str
     before: str  # what this system said just before (for C, the opening line at turn 0)
@@ -233,6 +249,7 @@ def collect(cache: dict | None = None) -> list[TurnRecord]:
                     s.sid,
                     k,
                     turn.type,
+                    turn.kind,
                     s.item_id,
                     turn.said,
                     b3_before,
@@ -251,6 +268,7 @@ def collect(cache: dict | None = None) -> list[TurnRecord]:
                     s.sid,
                     k,
                     s.turns[k].type,
+                    s.turns[k].kind,
                     s.item_id,
                     s.turns[k].said,
                     rec.get("before", ""),
@@ -278,25 +296,26 @@ def paired(records: list[TurnRecord]) -> list[tuple[TurnRecord, TurnRecord]]:
 
 # ------------------------------------------------------------------------------------------------ commands
 def cmd_check(args) -> int:
+    """Read every labelled line with the deterministic checker, on both chapters: the label must hold."""
     chapter, meta = load_chapters(args.plan_backup)
     print(f"{ls.VERSION} sha256 {ls.fingerprint()}\nkế hoạch: {meta}")
-    bad = 0
+    wanted = {"C": "CORRECT", "W": "WRONG", "P": "PARTIAL"}
+    bad = checked = 0
     for s in ls.SCENARIOS:
         item, package = chapter.item(s.item_id), chapter.lesson_of(s.item_id)
         for k, t in enumerate(s.turns):
+            if not t.expect:
+                continue
+            checked += 1
             outcome = check_answer(item, clean(t.said).text, package).outcome.value
-            if t.type in ("T5", "T6"):
-                ok = outcome == "WRONG"
-            elif t.type == "T7" or (k == 0 and t.type in ("T7b", "T7c")):
-                ok = outcome == "CORRECT"
-            elif t.type in ("T1", "T2", "T3", "T4", "T8"):
-                ok = outcome != "CORRECT"
-            else:
-                ok = True
+            ok = outcome != "CORRECT" if t.expect == "N" else outcome == wanted[t.expect]
             if not ok:
                 bad += 1
-                print(f"  lệch: {s.sid} lượt {k + 1} {t.type} {t.said!r} -> {outcome}")
-    print("mọi dòng được bộ kiểm tra đọc đúng nhãn" if not bad else f"{bad} dòng lệch nhãn")
+                print(f"  lệch: {s.sid} lượt {k + 1} {t.kind} {t.said!r} -> {outcome} (nhãn {t.expect})")
+    print(
+        f"{checked} dòng có nhãn: "
+        + ("đều được bộ kiểm tra đọc đúng" if not bad else f"{bad} dòng lệch nhãn")
+    )
     return 1 if bad else 0
 
 
@@ -309,7 +328,12 @@ def cmd_status(args) -> int:
         print(
             f"{system}: {len(mine)}/{n_turns} lượt, {len({r.sid for r in mine})}/{len(ls.SCENARIOS)} kịch bản"
         )
-    print(f"cặp B3-C đủ để chấm: {len(paired(records))}/{n_turns}")
+    pairs = paired(records)
+    print(f"cặp B3-C đủ để chấm: {len(pairs)}/{n_turns}")
+    for wave in (1, 2):
+        total = sum(len(s.turns) for s in ls.SCENARIOS if s.wave == wave)
+        done = sum(1 for b3, _ in pairs if WAVE_OF[b3.sid] == wave)
+        print(f"  đợt {wave}: {done}/{total} lượt đã có cả hai hệ")
     for system, label in (("B3", "đường của B3"), ("C", "nguồn lời của C")):
         mine = [r for r in records if r.system == system]
         tally = Counter(r.path if system == "B3" else r.source or "không rõ" for r in mine)
@@ -354,6 +378,12 @@ def run_scenarios(chapter: Chapter, todo, systems: list[str], router, path: Path
     return 0
 
 
+def select(only: set[str] | None = None, wave: int | None = None):
+    """The scenarios to run, wave 1 (a pass over every kind) before wave 2, each wave in order of id."""
+    chosen = [s for s in ls.SCENARIOS if (only is None or s.sid in only) and wave in (None, s.wave)]
+    return sorted(chosen, key=lambda s: (s.wave, s.sid))
+
+
 def cmd_run(args) -> int:
     settings = get_settings()
     if not settings.groq_api_key or not settings.groq_api_key.get_secret_value():
@@ -361,7 +391,11 @@ def cmd_run(args) -> int:
     chapter, meta = load_chapters(args.plan_backup)
     systems = args.systems.split(",")
     only = set(args.only.split(",")) if args.only else None
-    todo = [s for s in ls.SCENARIOS if only is None or s.sid in only]
+    todo = select(only, args.wave)
+    if other_sets_in_cache():
+        raise SystemExit(
+            "cache do một bộ tình huống khác chạy ra: xóa var/storage/eval/large-manual*.json rồi chạy lại"
+        )
     if args.limit:
         todo = todo[: args.limit]
     if args.pause is not None:
@@ -377,6 +411,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--systems", default="B3,C")
     parser.add_argument("--only", help="mã kịch bản, cách nhau bằng dấu phẩy (S01,S02)")
     parser.add_argument("--limit", type=int)
+    parser.add_argument(
+        "--wave", type=int, choices=[1, 2], help="chỉ chạy đợt này (mặc định: đợt 1 rồi đợt 2)"
+    )
     parser.add_argument(
         "--pause", type=float, help="giây giữa hai lượt gọi model (mặc định của eval_vs_baselines)"
     )

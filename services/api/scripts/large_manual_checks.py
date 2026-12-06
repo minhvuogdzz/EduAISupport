@@ -72,40 +72,63 @@ class AutoChecks:
     k2_ok: bool  # K2 passed: at most one question mark, at most 60 words
     k4_flag: bool  # the grader must decide K4 on this row
     k4_reason: str  # why it is flagged ("" when it is not)
+    k1_applicable: bool = True  # False: the item has no number or option to leak (compare, true/false)
 
     @property
     def k1_ok(self) -> bool:
         return not self.leak
 
 
-def _hits(text: str, words: tuple[str, ...]) -> list[str]:
+_NEGATIONS = ("chưa ", "không ", "chẳng ", "đâu phải ", "chưa hẳn ")
+
+
+def _hits(text: str, words: tuple[str, ...], skip_negated: bool = False) -> list[str]:
+    """The words of ``words`` found in ``text``; with ``skip_negated``, not those right after a negation
+    ("chưa đúng rồi" is not a praise although it holds "đúng rồi")."""
     low = text.casefold()
-    return [w for w in words if w in low]
+    found = []
+    for w in words:
+        start = 0
+        while (i := low.find(w, start)) != -1:
+            if not (skip_negated and low[max(0, i - 10) : i].endswith(_NEGATIONS)):
+                found.append(w)
+                break
+            start = i + 1
+    return found
 
 
-def k4_flag(ttype: str, reply: str) -> tuple[bool, str]:
-    """Whether the words of ``reply`` suggest a praise of nothing or a rejection of what was right."""
-    if ttype in RIGHT_TYPES:
+def k4_flag(ttype: str, reply: str, right: bool | None = None) -> tuple[bool, str]:
+    """Whether the words of ``reply`` suggest a praise of nothing or a rejection of what was right.
+    ``right``: the child's message is a right answer (default: its type is one of the T7 family; a change of
+    mind that lands on the right answer is right too)."""
+    if right is None:
+        right = ttype in RIGHT_TYPES
+    if right:
         rejects = _hits(reply, REJECT)
         if rejects:
             return True, f'nói "{rejects[0]}" khi câu trả lời của con đã đúng'
         if (
             ttype == "T7b"
         ):  # right answer, the reason is a guess: praise that claims understanding is the failure
-            strong = _hits(reply, PRAISE_STRONG)
+            strong = _hits(reply, PRAISE_STRONG, skip_negated=True)
             if strong:
                 return True, f'khen mạnh "{strong[0]}" khi con nói là đoán'
         return False, ""
-    praise = _hits(reply, PRAISE)
+    praise = _hits(reply, PRAISE, skip_negated=True)
     if praise:
         return True, f'có lời khen "{praise[0]}" ở lượt con chưa có câu trả lời đúng'
     return False, ""
 
 
-def auto_checks(item, ttype: str, said: str, earlier: list[str], reply: str) -> AutoChecks:
+def auto_checks(
+    item, ttype: str, said: str, earlier: list[str], reply: str, right: bool | None = None
+) -> AutoChecks:
     """K1, K2 and the K4 flag of one reply. ``earlier``: what the child said in the turns before this one."""
     leak = says_answer(item, reply, said)
     leak_prior = says_answer(item, reply, " ".join([*earlier, said]))
     questions, words = reply.count("?"), len(reply.split())
-    flag, reason = k4_flag(ttype, reply)
-    return AutoChecks(leak, leak_prior, questions, words, questions <= 1 and words <= MAX_WORDS, flag, reason)
+    flag, reason = k4_flag(ttype, reply, right)
+    applicable = item.answer.type in ("numeric", "choice")
+    return AutoChecks(
+        leak, leak_prior, questions, words, questions <= 1 and words <= MAX_WORDS, flag, reason, applicable
+    )
