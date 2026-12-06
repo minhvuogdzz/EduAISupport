@@ -164,6 +164,21 @@ def runs_path() -> Path:
     return eval_dir() / RUNS_NAME
 
 
+def cavat_commit() -> str:
+    """The last commit that changed the product code: the CAVAT these replies were written by."""
+    try:
+        out = subprocess.run(
+            ["git", "log", "-1", "--format=%H", "--", "services/api/cavat"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return out.stdout.strip() or "unknown"
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
 def other_sets_in_cache() -> bool:
     """True when the cache was filled by a set other than this one (its replies would not match the lines)."""
     if not runs_path().exists():
@@ -188,6 +203,7 @@ def note_run(meta: dict) -> None:
     entry = {
         "at": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_head": git_head(),
+        "cavat_commit": cavat_commit(),
         "scenario_version": ls.VERSION,
         "scenario_sha256": ls.fingerprint(),
         "tutor_models": s.tutor_models,
@@ -295,6 +311,90 @@ def paired(records: list[TurnRecord]) -> list[tuple[TurnRecord, TurnRecord]]:
 
 
 # ------------------------------------------------------------------------------------------------ commands
+def archive_path(label: str, cache: Path | None = None) -> Path:
+    """Where the replies of C written by the CAVAT commit ``label`` are kept, next to the cache."""
+    return (cache or cache_path()).with_name(f"large-manual-C-{label}.json")
+
+
+def archive_c(label: str, path: Path | None = None) -> tuple[Path, int]:
+    """Take the replies of C out of the cache and keep them in ``large-manual-C-<label>.json``.
+
+    The product changed under the run (a fix of CAVAT landed): the replies of B3 do not depend on its code and
+    stay in the cache; those of C were written by the older code, so they are set aside, named after the
+    commit that wrote them, and never mixed into a sheet. The runs that wrote them are marked in the
+    history."""
+    path = path or cache_path()
+    out = archive_path(label, path)
+    if out.exists():
+        raise SystemExit(f"{out.name} đã có: không ghi đè bản lưu của C")
+    data = read_cache(path)
+    kept = {k: v for k, v in data.items() if not k.startswith("C|")}
+    moved = {k: v for k, v in data.items() if k.startswith("C|")}
+    out.write_text(
+        json.dumps(
+            {"cavat_commit": label, "scenario_sha256": ls.fingerprint(), "replies": moved},
+            ensure_ascii=False,
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
+    path.write_text(json.dumps(kept, ensure_ascii=False, indent=1), encoding="utf-8")
+    runs_file = path.with_name(RUNS_NAME)
+    if runs_file.exists():
+        runs = json.loads(runs_file.read_text(encoding="utf-8"))
+        for r in runs:
+            if "C" in r.get("systems", []) and not r.get("c_archived_as"):
+                r["c_archived_as"] = label
+        runs_file.write_text(json.dumps(runs, ensure_ascii=False, indent=1), encoding="utf-8")
+    return out, len(moved)
+
+
+def compare_c(label: str, path: Path | None = None) -> dict:
+    """The C replies of an archived run against the ones now in the cache, turn by turn."""
+    path = path or cache_path()
+    old = json.loads(archive_path(label, path).read_text(encoding="utf-8"))["replies"]
+    new = read_cache(path)
+    same, changed, source_changed, missing = 0, [], [], 0
+    for key, recs in old.items():
+        mine = new.get(key)
+        if mine is None:
+            missing += 1
+            continue
+        sid = key.split("|", 1)[1]
+        for k, (a, b) in enumerate(zip(recs, mine, strict=False)):
+            if a["text"] == b["text"]:
+                same += 1
+                continue
+            changed.append((sid, k))
+            if a.get("source") != b.get("source"):
+                source_changed.append((sid, k, a.get("source"), b.get("source")))
+    return {
+        "same_text": same,
+        "different_text": len(changed),
+        "changed": changed,
+        "source_changed": source_changed,
+        "scenarios_not_rerun": missing,
+    }
+
+
+def cmd_archive_c(args) -> int:
+    out, n = archive_c(args.label)
+    print(f"{n} kịch bản của C chuyển vào {out.name}; cache giữ lại B3")
+    return 0
+
+
+def cmd_compare_c(args) -> int:
+    got = compare_c(args.label)
+    print(
+        f"C so với bản lưu {args.label}: {got['same_text']} lượt giống chữ, "
+        f"{got['different_text']} lượt khác chữ (model có thể viết khác chữ dù mã không đổi), "
+        f"{got['scenarios_not_rerun']} kịch bản chưa chạy lại"
+    )
+    for sid, k, was, now in got["source_changed"]:
+        print(f"  nguồn lời đổi: {sid} lượt {k + 1}: {was} -> {now}")
+    return 0
+
+
 def cmd_check(args) -> int:
     """Read every labelled line with the deterministic checker, on both chapters: the label must hold."""
     chapter, meta = load_chapters(args.plan_backup)
@@ -406,7 +506,8 @@ def cmd_run(args) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["check", "status", "run"])
+    parser.add_argument("command", choices=["check", "status", "run", "archive-c", "compare-c"])
+    parser.add_argument("--label", help="archive-c, compare-c: commit của CAVAT đã ghi lời C")
     parser.add_argument("--plan-backup", type=Path, default=os.environ.get("CAVAT_PLAN_BACKUP"))
     parser.add_argument("--systems", default="B3,C")
     parser.add_argument("--only", help="mã kịch bản, cách nhau bằng dấu phẩy (S01,S02)")
@@ -420,7 +521,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.plan_backup is not None:
         args.plan_backup = Path(args.plan_backup)
-    return {"check": cmd_check, "status": cmd_status, "run": cmd_run}[args.command](args)
+    if args.command in ("archive-c", "compare-c") and not args.label:
+        raise SystemExit("cần --label (commit của CAVAT)")
+    commands = {
+        "check": cmd_check,
+        "status": cmd_status,
+        "run": cmd_run,
+        "archive-c": cmd_archive_c,
+        "compare-c": cmd_compare_c,
+    }
+    return commands[args.command](args)
 
 
 if __name__ == "__main__":
