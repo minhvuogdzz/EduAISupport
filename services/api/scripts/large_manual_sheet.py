@@ -252,9 +252,17 @@ def summarize_all(all_rows: list[dict]) -> dict:
     return out
 
 
+def _commits(runs: list[dict], field: str) -> str:
+    return ", ".join(sorted({str(r.get(field, "?"))[:9] for r in runs})) or "không rõ"
+
+
 def render_readme(key_meta: dict, summary: dict) -> str:
     lo, hi = summary["minutes"]
-    last = key_meta["runs"][-1] if key_meta.get("runs") else {}
+    runs = key_meta.get("runs", [])
+    last = runs[-1] if runs else {}
+    c_runs = [r for r in runs if "C" in r.get("systems", []) and not r.get("c_archived_as")]
+    b3_runs = [r for r in runs if "B3" in r.get("systems", [])]
+    dropped = sorted({r["c_archived_as"] for r in runs if r.get("c_archived_as")})
     return README.read_text(encoding="utf-8").format(
         batch=key_meta["batch"],
         rows=summary["rows"],
@@ -266,7 +274,10 @@ def render_readme(key_meta: dict, summary: dict) -> str:
         sha=key_meta["scenario_sha256"],
         commit=FROZEN_COMMIT,
         models=last.get("tutor_models") or "mặc định",
-        head=", ".join(sorted({r.get("git_head", "?") for r in key_meta.get("runs", [])})) or "không rõ",
+        head_b3=_commits(b3_runs, "git_head"),
+        head_c=_commits(c_runs, "git_head"),
+        cavat_c=_commits(c_runs, "cavat_commit"),
+        dropped=", ".join(dropped) or "không có",
         seed=key_meta["seed"],
         backup=key_meta.get("plan_backup", "không rõ"),
         plan=key_meta.get("plan_version", "không rõ"),
@@ -378,13 +389,16 @@ def main(argv: list[str] | None = None) -> int:
     if not pairs:
         raise SystemExit("chưa có cặp B3-C nào trong cache: chạy eval_large_manual.py run trước")
     runs = json.loads(run.runs_path().read_text(encoding="utf-8"))
-    heads = {r.get("git_head") for r in runs}
+    heads = {
+        r.get("cavat_commit") for r in runs if "C" in r.get("systems", []) and not r.get("c_archived_as")
+    }
     if len(heads) > 1:
         print(
-            f"CẢNH BÁO: cache do {len(heads)} commit khác nhau chạy ra: {sorted(map(str, heads))}",
+            f"CẢNH BÁO: lời C do {len(heads)} bản CAVAT khác nhau viết: {sorted(map(str, heads))}",
             file=sys.stderr,
         )
-    summary = build(pairs, chapter, args.out, args.seed, {**plan, "runs": runs}, args.batch, args.per_system)
+    meta = {**plan, "runs": runs}
+    summary = build(pairs, chapter, args.out, args.seed, meta, args.batch, args.per_system)
     print(json.dumps(summary, ensure_ascii=False, indent=1))
     return 0
 

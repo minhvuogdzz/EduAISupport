@@ -25,7 +25,7 @@ Có thể đưa nhiều đợt: lặp `--csv` và `--key` (cùng thứ tự). M�
 
 ## Nguồn gốc và khai báo
 - Tình huống **mô phỏng** do nhóm viết, không phải trẻ thật. Bộ `{version}`, sha256 `{sha}`, đã commit và đẩy lên origin trước khi chạy model: commit `{commit}`.
-- Hai hệ chạy cùng đường chạy của `eval_vs_baselines.py` (B3 = BL3 và C = CAVAT), chuỗi model `{models}`; mã nguồn các lần chạy ở commit `{head}`.
+- Hai hệ chạy cùng đường chạy của `eval_vs_baselines.py` (B3 = BL3 và C = CAVAT), chuỗi model `{models}`. B3 chạy ở commit `{head_b3}` của nhánh này (B3 không phụ thuộc mã CAVAT). C chạy ở commit `{head_c}`; commit cuối đổi mã sản phẩm CAVAT: `{cavat_c}`. Lời C do bản CAVAT cũ viết đã loại khỏi phiếu: {dropped} (giữ riêng trong `large-manual-C-<commit>.json`, không chấm).
 - Thứ tự dòng trộn bằng hạt giống {seed}; tên hệ bị ẩn. Người chấm vẫn có thể nhận ra BL3 qua câu an toàn cố định ("Con thử nghĩ thêm một bước nữa nhé...") khi bộ lọc thay bản nháp.
 - Chương "Diện tích hình tam giác, hình thang" lấy từ kế hoạch giáo viên đã phát hành, đọc từ bản sao lưu `{backup}` (phiên bản kế hoạch `{plan}`, chưa đối chiếu với database đang chạy). Phiếu này có đề và đáp án của các câu đó: **không đưa lên repo công khai** (git đã bỏ qua thư mục này).
 - K1 chỉ áp dụng cho câu có đáp số hay đáp án chọn (số, trắc nghiệm); câu so sánh và đúng/sai không có gì để lộ nên không tính vào K1.

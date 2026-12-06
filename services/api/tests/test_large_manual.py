@@ -116,6 +116,45 @@ def test_a_scenario_of_c_run_during_a_quota_is_not_kept(tmp_path):
     assert code == 0 and f"C|{SIDS[0]}" in run.read_cache(cache)
 
 
+class OtherRouter(FakeRouter):
+    def chat(self, model_class, request, *, calls_used):
+        self.calls += 1
+        return ChatOutcome(ChatResult("fake", "Con kể cô nghe cách con nghĩ nhé?", None), None, 1)
+
+
+def test_c_of_an_older_product_is_set_aside_and_b3_stays(tmp_path):
+    cache = tmp_path / "c.json"
+    run.run_scenarios(DECIMALS, SCENARIOS, ["B3", "C"], FakeRouter(), cache)
+    runs = tmp_path / run.RUNS_NAME
+    runs.write_text(json.dumps([{"systems": ["B3", "C"], "git_head": "aaa"}]), encoding="utf-8")
+    out, moved = run.archive_c("old", cache)
+    assert out.name == "large-manual-C-old.json" and moved == len(SCENARIOS)
+    assert {k.split("|")[0] for k in run.read_cache(cache)} == {"B3"}  # B3 stays, C is gone from the cache
+    assert json.loads(out.read_text(encoding="utf-8"))["cavat_commit"] == "old"
+    assert json.loads(runs.read_text(encoding="utf-8"))[0]["c_archived_as"] == "old"
+    with pytest.raises(SystemExit):  # an archive is never overwritten
+        run.archive_c("old", cache)
+    # C is run again on the new code: B3 is read back from the cache, no call is made for it
+    again = OtherRouter()
+    assert run.run_scenarios(DECIMALS, SCENARIOS, ["B3", "C"], again, cache) == 0
+    assert len(run.paired(run.collect(run.read_cache(cache)))) == sum(len(s.turns) for s in SCENARIOS)
+    total = sum(len(s.turns) for s in SCENARIOS)
+    same = run.compare_c("old", cache)
+    assert same["same_text"] == total and same["different_text"] == 0
+    # a reply of the old code that differs from the new one is listed, with its source when that changed
+    archive = run.archive_path("old", cache)
+    data = json.loads(archive.read_text(encoding="utf-8"))
+    first = next(iter(data["replies"].values()))
+    first[0]["text"], first[0]["source"] = "lời khác", "OTHER"
+    archive.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    got = run.compare_c("old", cache)
+    assert got["different_text"] == 1 and got["same_text"] == total - 1 and len(got["changed"]) == 1
+    assert (
+        got["source_changed"][0][2:] == ("OTHER", got["source_changed"][0][3])
+        and got["scenarios_not_rerun"] == 0
+    )
+
+
 def test_the_b3_path_is_read_from_the_model_label():
     assert [run.b3_path(m) for m in ("q", "q (second draft)", "q (safe line)")] == ["first", "second", "safe"]
 
