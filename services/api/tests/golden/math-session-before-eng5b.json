@@ -4220,7 +4220,7 @@
    "item_attempt_id": "<id8>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TP-CC-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -4436,7 +4436,7 @@
    "item_attempt_id": "<id8>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TP-CC-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -4566,7 +4566,7 @@
    "item_attempt_id": "<id8>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TP-CC-01",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -4662,7 +4662,7 @@
    "item_attempt_id": "<id8>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TP-CC-01",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -5185,7 +5185,7 @@
    "item_attempt_id": "<id24>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TP-CP-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -5315,7 +5315,7 @@
    "item_attempt_id": "<id24>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TP-CP-01",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -5616,7 +5616,7 @@
    "item_attempt_id": "<id31>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TP-PR-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -5922,7 +5922,7 @@
    "item_attempt_id": "<id35>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TP-PR-02",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -6256,7 +6256,7 @@
    "item_attempt_id": "<id39>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TP-TR-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -7001,7 +7001,7 @@
    "item_attempt_id": "<id54>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "KN-CC-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -7131,7 +7131,7 @@
    "item_attempt_id": "<id54>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "KN-CC-01",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -7684,7 +7684,7 @@
    "item_attempt_id": "<id64>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "KN-CP-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -7988,7 +7988,7 @@
    "item_attempt_id": "<id69>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "KN-PR-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -8118,7 +8118,7 @@
    "item_attempt_id": "<id69>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "KN-PR-01",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -8418,7 +8418,7 @@
    "item_attempt_id": "<id75>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "KN-PR-02",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -8548,7 +8548,7 @@
    "item_attempt_id": "<id75>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "KN-PR-02",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -8878,7 +8878,7 @@
    "item_attempt_id": "<id81>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "KN-TR-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -9595,7 +9595,7 @@
    "item_attempt_id": "<id96>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CC-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -9725,7 +9725,7 @@
    "item_attempt_id": "<id96>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CC-01",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -10248,7 +10248,7 @@
    "item_attempt_id": "<id106>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CP-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -10552,7 +10552,7 @@
    "item_attempt_id": "<id111>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "PL-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -10856,7 +10856,7 @@
    "item_attempt_id": "<id115>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "PL-02",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -10986,7 +10986,7 @@
    "item_attempt_id": "<id115>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "PL-02",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -11316,7 +11316,7 @@
    "item_attempt_id": "<id121>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TR-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -11446,7 +11446,7 @@
    "item_attempt_id": "<id121>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TR-01",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -12157,7 +12157,7 @@
    "item_attempt_id": "<id138>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CC-04",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -12287,7 +12287,7 @@
    "item_attempt_id": "<id138>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CC-04",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -12809,7 +12809,7 @@
    "item_attempt_id": "<id148>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CP-02",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -13113,7 +13113,7 @@
    "item_attempt_id": "<id153>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-05",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -13417,7 +13417,7 @@
    "item_attempt_id": "<id157>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-05b",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -13751,7 +13751,7 @@
    "item_attempt_id": "<id161>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TR-02",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -13881,7 +13881,7 @@
    "item_attempt_id": "<id161>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TR-02",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -14592,7 +14592,7 @@
    "item_attempt_id": "<id178>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CC-02",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -14722,7 +14722,7 @@
    "item_attempt_id": "<id178>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CC-02",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -15245,7 +15245,7 @@
    "item_attempt_id": "<id188>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CP-03",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -15550,7 +15550,7 @@
    "item_attempt_id": "<id193>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-01",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -15680,7 +15680,7 @@
    "item_attempt_id": "<id193>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-01",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -15980,7 +15980,7 @@
    "item_attempt_id": "<id199>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-01b",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -16316,7 +16316,7 @@
    "item_attempt_id": "<id203>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-07",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -16446,7 +16446,7 @@
    "item_attempt_id": "<id203>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-07",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -17157,7 +17157,7 @@
    "item_attempt_id": "<id220>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CC-05",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -17287,7 +17287,7 @@
    "item_attempt_id": "<id220>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CC-05",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -17810,7 +17810,7 @@
    "item_attempt_id": "<id230>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CP-04",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -18114,7 +18114,7 @@
    "item_attempt_id": "<id235>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-06",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -18418,7 +18418,7 @@
    "item_attempt_id": "<id239>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-06b",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -18548,7 +18548,7 @@
    "item_attempt_id": "<id239>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-06b",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -18878,7 +18878,7 @@
    "item_attempt_id": "<id245>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TR-03",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -19008,7 +19008,7 @@
    "item_attempt_id": "<id245>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "TR-03",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -19402,7 +19402,7 @@
    "item_attempt_id": "<id252>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-02",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -19532,7 +19532,7 @@
    "item_attempt_id": "<id252>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-02",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -20181,7 +20181,7 @@
    "item_attempt_id": "<id269>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CC-06",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -20311,7 +20311,7 @@
    "item_attempt_id": "<id269>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CC-06",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -20835,7 +20835,7 @@
    "item_attempt_id": "<id279>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "CP-05",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -21140,7 +21140,7 @@
    "item_attempt_id": "<id284>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-10",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -21443,7 +21443,7 @@
    "item_attempt_id": "<id288>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-10b",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -21573,7 +21573,7 @@
    "item_attempt_id": "<id288>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-10b",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -21872,7 +21872,7 @@
    "item_attempt_id": "<id294>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "PL-03",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -22002,7 +22002,7 @@
    "item_attempt_id": "<id294>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "PL-03",
     "kind": "EXPLANATION",
     "modality": "TEXT",
@@ -22396,7 +22396,7 @@
    "item_attempt_id": "<id300>",
    "occurred_at": "<clock>",
    "payload": {
-    "dialogue_version": 3,
+    "dialogue_version": 4,
     "item_id": "GP-02b",
     "kind": "ANSWER",
     "modality": "TEXT",
@@ -23245,7 +23245,7 @@
      "item_attempt_id": "<id8>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TP-CC-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -23454,7 +23454,7 @@
      "item_attempt_id": "<id8>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TP-CC-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -23580,7 +23580,7 @@
      "item_attempt_id": "<id8>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TP-CC-01",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -23673,7 +23673,7 @@
      "item_attempt_id": "<id8>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TP-CC-01",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -24180,7 +24180,7 @@
      "item_attempt_id": "<id24>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TP-CP-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -24306,7 +24306,7 @@
      "item_attempt_id": "<id24>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TP-CP-01",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -24598,7 +24598,7 @@
      "item_attempt_id": "<id31>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TP-PR-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -24895,7 +24895,7 @@
      "item_attempt_id": "<id35>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TP-PR-02",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -25219,7 +25219,7 @@
      "item_attempt_id": "<id39>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TP-TR-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -25941,7 +25941,7 @@
      "item_attempt_id": "<id54>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "KN-CC-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -26067,7 +26067,7 @@
      "item_attempt_id": "<id54>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "KN-CC-01",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -26603,7 +26603,7 @@
      "item_attempt_id": "<id64>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "KN-CP-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -26898,7 +26898,7 @@
      "item_attempt_id": "<id69>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "KN-PR-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -27024,7 +27024,7 @@
      "item_attempt_id": "<id69>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "KN-PR-01",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -27315,7 +27315,7 @@
      "item_attempt_id": "<id75>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "KN-PR-02",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -27441,7 +27441,7 @@
      "item_attempt_id": "<id75>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "KN-PR-02",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -27761,7 +27761,7 @@
      "item_attempt_id": "<id81>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "KN-TR-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -28456,7 +28456,7 @@
      "item_attempt_id": "<id96>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CC-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -28582,7 +28582,7 @@
      "item_attempt_id": "<id96>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CC-01",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -29089,7 +29089,7 @@
      "item_attempt_id": "<id106>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CP-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -29384,7 +29384,7 @@
      "item_attempt_id": "<id111>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "PL-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -29679,7 +29679,7 @@
      "item_attempt_id": "<id115>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "PL-02",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -29805,7 +29805,7 @@
      "item_attempt_id": "<id115>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "PL-02",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -30125,7 +30125,7 @@
      "item_attempt_id": "<id121>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TR-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -30251,7 +30251,7 @@
      "item_attempt_id": "<id121>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TR-01",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -30940,7 +30940,7 @@
      "item_attempt_id": "<id138>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CC-04",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -31066,7 +31066,7 @@
      "item_attempt_id": "<id138>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CC-04",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -31572,7 +31572,7 @@
      "item_attempt_id": "<id148>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CP-02",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -31867,7 +31867,7 @@
      "item_attempt_id": "<id153>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-05",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -32162,7 +32162,7 @@
      "item_attempt_id": "<id157>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-05b",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -32486,7 +32486,7 @@
      "item_attempt_id": "<id161>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TR-02",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -32612,7 +32612,7 @@
      "item_attempt_id": "<id161>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TR-02",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -33301,7 +33301,7 @@
      "item_attempt_id": "<id178>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CC-02",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -33427,7 +33427,7 @@
      "item_attempt_id": "<id178>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CC-02",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -33934,7 +33934,7 @@
      "item_attempt_id": "<id188>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CP-03",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -34230,7 +34230,7 @@
      "item_attempt_id": "<id193>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-01",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -34356,7 +34356,7 @@
      "item_attempt_id": "<id193>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-01",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -34647,7 +34647,7 @@
      "item_attempt_id": "<id199>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-01b",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -34973,7 +34973,7 @@
      "item_attempt_id": "<id203>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-07",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -35099,7 +35099,7 @@
      "item_attempt_id": "<id203>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-07",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -35788,7 +35788,7 @@
      "item_attempt_id": "<id220>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CC-05",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -35914,7 +35914,7 @@
      "item_attempt_id": "<id220>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CC-05",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -36421,7 +36421,7 @@
      "item_attempt_id": "<id230>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CP-04",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -36716,7 +36716,7 @@
      "item_attempt_id": "<id235>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-06",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -37011,7 +37011,7 @@
      "item_attempt_id": "<id239>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-06b",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -37137,7 +37137,7 @@
      "item_attempt_id": "<id239>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-06b",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -37457,7 +37457,7 @@
      "item_attempt_id": "<id245>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TR-03",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -37583,7 +37583,7 @@
      "item_attempt_id": "<id245>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "TR-03",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -37965,7 +37965,7 @@
      "item_attempt_id": "<id252>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-02",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -38091,7 +38091,7 @@
      "item_attempt_id": "<id252>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-02",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -38720,7 +38720,7 @@
      "item_attempt_id": "<id269>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CC-06",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -38846,7 +38846,7 @@
      "item_attempt_id": "<id269>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CC-06",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -39354,7 +39354,7 @@
      "item_attempt_id": "<id279>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "CP-05",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -39650,7 +39650,7 @@
      "item_attempt_id": "<id284>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-10",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -39944,7 +39944,7 @@
      "item_attempt_id": "<id288>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-10b",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -40070,7 +40070,7 @@
      "item_attempt_id": "<id288>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-10b",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -40360,7 +40360,7 @@
      "item_attempt_id": "<id294>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "PL-03",
       "kind": "ANSWER",
       "modality": "TEXT",
@@ -40486,7 +40486,7 @@
      "item_attempt_id": "<id294>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "PL-03",
       "kind": "EXPLANATION",
       "modality": "TEXT",
@@ -40868,7 +40868,7 @@
      "item_attempt_id": "<id300>",
      "occurred_at": "<clock>",
      "payload": {
-      "dialogue_version": 3,
+      "dialogue_version": 4,
       "item_id": "GP-02b",
       "kind": "ANSWER",
       "modality": "TEXT",

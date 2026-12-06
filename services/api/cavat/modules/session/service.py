@@ -32,6 +32,7 @@ from cavat.modules.session.repository import (
     SessionState,
 )
 from cavat.modules.tutor.contracts import MessageRenderer
+from cavat.modules.tutor.dialogue import CURRENT_DIALOGUE_VERSION
 from cavat.modules.tutor.item_loop import (
     CHOICE_HINT,
     CHOICE_RETRY,
@@ -348,7 +349,12 @@ def apply_command(
         events.append(_event(EventType.SAFETY_FLAGGED, flagged, session, attempt_id, activity_id))
     item["inputs"] = [
         *item["inputs"],
-        {"text": loop_text, "seconds": seconds, "social_routing": True, "dialogue_version": 3},
+        {
+            "text": loop_text,
+            "seconds": seconds,
+            "social_routing": True,
+            "dialogue_version": CURRENT_DIALOGUE_VERSION,
+        },
     ]
     item["phase"] = turn.phase.value
     item["choice_open"] = turn.phase == Phase.AWAITING_CHOICE
