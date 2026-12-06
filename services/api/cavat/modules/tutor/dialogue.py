@@ -28,8 +28,11 @@ from cavat.modules.rag.analyzers import content_words
 DIALOGUE_VERSION = 2
 # 4 (LAPSE-1, DI-190): a choice answered by the property that sets the right option apart already says why.
 # New inputs are recorded with this number and replayed with it; an older input keeps its older reading.
-CURRENT_DIALOGUE_VERSION = 4
+# 5 (LAPSE-2, DI-192): a fraction picked by the term it has ("cái có mẫu là mười") is read by rule as that
+# option.
+CURRENT_DIALOGUE_VERSION = 5
 DESCRIBED_ANSWER_VERSION = 4
+PROPERTY_PICK_VERSION = 5
 _OPPOSITES = (("trong", "ngoài"),)
 
 

@@ -95,6 +95,7 @@ from cavat.modules.tutor.dialogue import (
     CURRENT_DIALOGUE_VERSION,
     DESCRIBED_ANSWER_VERSION,
     DIALOGUE_VERSION,
+    PROPERTY_PICK_VERSION,
     boolean_read,
     numeric_helper,
     parts_read,
@@ -116,6 +117,7 @@ from cavat.modules.tutor.reader import (
     ContextReader,
     clarification_problems,
     read_unclear,
+    rule_property_reading,
     rule_step_reading,
     rule_unclear_reading,
 )
@@ -402,8 +404,11 @@ class ItemTutor:
             return self._on_unclear(text, "ANSWER")
         if self._step_candidate(check):
             check = self._read_step(check, text)
-        elif self.reader is not None and self._unclear(check, text):
-            check = self._read(check, text)
+        else:
+            if check.outcome == Outcome.UNPARSEABLE and self._property_reading(text) is not None:
+                check = self._read_property(check, text)
+            if self.reader is not None and self._unclear(check, text):
+                check = self._read(check, text)
         if self.phase == Phase.AWAITING_CHOICE and check.outcome in _HELP and self._offer is not None:
             # The student took the offered hint: deliver what the policy offered (level and target).
             offer = self._offer
@@ -426,6 +431,8 @@ class ItemTutor:
             # a question item). The listener once read it as REPAIR and the tutor taught the theory again
             # instead of grading it. Mathematics keeps its path.
             return None
+        if plain.outcome == Outcome.UNPARSEABLE and self._property_reading(text) is not None:
+            return None  # LAPSE-2 (DI-192): a fraction picked by its term is an answer, not talk to listen to
         read = getattr(self.reader, "read_dialogue", None)
         recent = getattr(self.renderer, "recent", ()) or self._heard[-6:]
         reading, listened = None, False
@@ -641,6 +648,36 @@ class ItemTutor:
             ),
         )
         return self._step(check, text)
+
+    def _property_reading(self, text: str):
+        """LAPSE-2 (DI-192): the option a practice item's fractions are told apart by in the child's words
+        ("cái có mẫu là mười ạ"), by rule and with no token; None for any other message or item."""
+        if (
+            self._dialogue_version < PROPERTY_PICK_VERSION
+            or self.package.subject != "math"
+            or self.item.is_assessment
+        ):
+            return None
+        return rule_property_reading(self.item, text, self.last_tutor)
+
+    def _read_property(self, check: CheckResult, text: str) -> CheckResult:
+        """The option the rule found is graded by the checker (rule 2). The reading is recorded
+        (MESSAGE_READ, source RULE) as a model's would be, so the session replays the same."""
+        reading = self._property_reading(text)
+        if reading is None:
+            return check
+        self._emit(
+            EventType.MESSAGE_READ,
+            MessageRead(
+                item_id=self.item.id,
+                turn=self._turns,
+                label="ANSWER",
+                answer=reading.answer,
+                source="RULE",
+            ),
+        )
+        graded = self._check(reading.answer)
+        return graded if graded.outcome in GRADED_OUTCOMES else check
 
     @staticmethod
     def _step(check: CheckResult, text: str) -> CheckResult:
