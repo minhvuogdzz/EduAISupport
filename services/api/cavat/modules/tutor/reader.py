@@ -37,7 +37,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal, Protocol
 
-from cavat.core.vi_text import fold
+from cavat.core.vi_text import fold, normalize
 from cavat.modules.ai_gateway.base import ChatMessage, ChatRequest, ModelClass
 from cavat.modules.ai_gateway.router import DEFAULT_MAX_LLM_CALLS_PER_SESSION, AIRouter
 from cavat.modules.assessment.student_intent import (
@@ -47,6 +47,7 @@ from cavat.modules.assessment.student_intent import (
     is_keyboard_mash,
 )
 from cavat.modules.assessment.vi_numbers import extract_numbers, normalize_text
+from cavat.modules.content.lesson_package import ChoiceAnswer
 from cavat.modules.rag.bm25 import content_words
 from cavat.modules.tutor.prompt_builder import clean_text
 from cavat.modules.tutor.validator import (
@@ -56,8 +57,9 @@ from cavat.modules.tutor.validator import (
     wrong_address,
 )
 
-# 0.3.0: REFORM-5, AMBIGUOUS_TYPO and GIBBERISH, the intent agent (DI-77, DI-78); 0.2.0: REFORM-2, STEP_ANSWER
-READER_VERSION = "context-reader/0.7.0"
+# 0.8.0: LAPSE-2, a fraction picked by its term (DI-192); 0.3.0: REFORM-5, AMBIGUOUS_TYPO and GIBBERISH, the
+# intent agent (DI-77, DI-78); 0.2.0: REFORM-2, STEP_ANSWER
+READER_VERSION = "context-reader/0.8.0"
 UNCLEAR_LABELS = ("AMBIGUOUS_TYPO", "GIBBERISH")
 LABELS = (
     "ANSWER",
@@ -181,6 +183,63 @@ def rule_step_reading(said: str, stem: str, last_tutor: str) -> Reading | None:
         if n.value not in known or (n.form == "fraction" and "".join(n.text.split()) in squeezed):
             return None
     return Reading("STEP_ANSWER", answer=said.strip()[:80])
+
+
+# LAPSE-2 (DI-192): a fraction picked by what sets it apart ("cái có mẫu là mười ạ"), not by its name.
+_FRACTION_OPTION = re.compile(r"^\s*(\d+)\s*/\s*(\d+)\s*$")
+_PROPERTY = re.compile(
+    r"(?P<picks>\bcó\s+)?\b(?P<term>mẫu|tử)(?:\s+số)?(?:\s+(?:là|bằng))?\s+"
+    r"(?P<n>\d+|một\s+trăm|một\s+nghìn|một\s+ngàn|mười)\b"
+    # "mười bảy", "một trăm linh năm", "10 7": a longer number than the one the pattern found
+    r"(?!\s+(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|lăm|mươi|linh|lẻ|trăm|nghìn|ngàn|\d))"
+)
+_SPOKEN = {"mười": 10, "một trăm": 100, "một nghìn": 1000, "một ngàn": 1000}
+# Words that make a sentence something else than a pick: a negation, a question, a choice left open.
+_NOT_A_PICK = re.compile(r"\b(?:không|ko|chẳng|chưa|đâu|nào|sao|hay|hoặc|hoặc là|phần)\b|[?/]")
+
+
+def rule_property_reading(item: object, said: str, last_tutor: str) -> Reading | None:
+    """DI-192 (LAPSE-2), no token: the child names the option by the term of its fraction ("cái có mẫu là
+    mười ạ") and exactly one option of a fractions item has it. The checker found nothing in those words
+    (no fraction, no letter); the model read them in less than half the runs (live, 06/12/2026).
+
+    A proposal like every reading: it returns the option to grade, never a verdict (CLAUDE.md rule 2). None
+    when the item is not a choice among bare fractions, the sentence negates, asks, leaves the choice open or
+    names a fraction, states two values of one term, or fits no option or several. A bare "mẫu là 3" right
+    after a hint that speaks of the term is the answer to that hint's small question (a step), not a pick;
+    "có mẫu …" says which fraction is meant and is read after a hint too."""
+    answer = getattr(item, "answer", None)
+    if not isinstance(answer, ChoiceAnswer):
+        return None
+    options: dict[str, tuple[int, int]] = {}
+    for option in answer.options:
+        fraction = _FRACTION_OPTION.match(option.text)
+        if fraction is None:
+            return None
+        options[option.id] = (int(fraction[1]), int(fraction[2]))
+    text = normalize(said)
+    if _NOT_A_PICK.search(text) or asks_question(said):
+        return None
+    wanted: dict[str, set[int]] = {}
+    heard = set(fold(normalize(last_tutor)).split())
+    talks_about_term = {term: term in heard for term in ("mau", "tu")}
+    for found in _PROPERTY.finditer(text):
+        term = "mau" if found["term"] == "mẫu" else "tu"
+        if talks_about_term[term] and not found["picks"]:
+            return None  # the answer to the hint's own question
+        spoken = " ".join(found["n"].split())
+        wanted.setdefault(term, set()).add(_SPOKEN.get(spoken) or int(spoken))
+    if not wanted or any(len(values) != 1 for values in wanted.values()):
+        return None
+    matches = [
+        option_id
+        for option_id, (numerator, denominator) in options.items()
+        if all(
+            (denominator if term == "mau" else numerator) == next(iter(values))
+            for term, values in wanted.items()
+        )
+    ]
+    return Reading("ANSWER", answer=matches[0], source="RULE") if len(matches) == 1 else None
 
 
 def rule_unclear_reading(said: str) -> Reading | None:
