@@ -441,9 +441,20 @@ def cmd_status(args) -> int:
     return 0
 
 
-def run_scenarios(chapter: Chapter, todo, systems: list[str], router, path: Path) -> int:
+def run_scenarios(
+    chapter: Chapter,
+    todo,
+    systems: list[str],
+    router,
+    path: Path,
+    make_router=None,
+    wait: float | None = None,
+    retries: int | None = None,
+) -> int:
     """B3 then C on each scenario, one at a time, so the cache always holds whole scenarios of both systems.
     Returns 0 when all are done, 2 when a quota or a provider stopped the run (call again to resume)."""
+    wait = WAIT_AFTER_FAILURE_S if wait is None else wait
+    retries = RETRIES_AFTER_FAILURE if retries is None else retries
     watched = Watching(router)
 
     def b3(history):
@@ -463,17 +474,20 @@ def run_scenarios(chapter: Chapter, todo, systems: list[str], router, path: Path
                     print("B3 dừng (hạn mức hoặc lỗi); chạy lại lệnh này để đi tiếp.", flush=True)
                     return 2
             if "C" in systems and f"C|{scenario.sid}" not in read_cache(path):
-                for attempt in range(RETRIES_AFTER_FAILURE + 1):
+                for attempt in range(retries + 1):
                     watched.failures.clear()
                     evb.cavat_tutor(watched)
                     if not watched.failures:
                         break
                     forget(f"C|{scenario.sid}", path)  # templates the model did not choose: not kept
                     print(f"C {scenario.sid}: gọi model lỗi {watched.failures}, bỏ kết quả", flush=True)
-                    if attempt == RETRIES_AFTER_FAILURE:
+                    if attempt == retries:
                         print("C dừng (hạn mức hoặc nhà cung cấp); chạy lại lệnh này để đi tiếp.", flush=True)
                         return 2
-                    time.sleep(WAIT_AFTER_FAILURE_S)
+                    time.sleep(wait)
+                    if make_router is not None:
+                        # the router rests a model it saw refuse for longer than we wait: a new one forgets that
+                        watched = Watching(make_router())
     print("xong bộ kịch bản đã chọn", flush=True)
     return 0
 
@@ -501,7 +515,10 @@ def cmd_run(args) -> int:
     if args.pause is not None:
         evb.PAUSE_S = args.pause
     note_run({**meta, "systems": systems, "scenarios": len(todo)})
-    return run_scenarios(chapter, todo, systems, build_router(for_eval=True), cache_path())
+    make = lambda: build_router(for_eval=True)  # noqa: E731
+    return run_scenarios(
+        chapter, todo, systems, make(), cache_path(), make, wait=args.wait, retries=args.retries
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -512,6 +529,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--systems", default="B3,C")
     parser.add_argument("--only", help="mã kịch bản, cách nhau bằng dấu phẩy (S01,S02)")
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--wait", type=float, help="giây chờ trước khi chạy lại kịch bản C bị hạn mức")
+    parser.add_argument("--retries", type=int, help="số lần chạy lại một kịch bản C bị hạn mức")
     parser.add_argument(
         "--wave", type=int, choices=[1, 2], help="chỉ chạy đợt này (mặc định: đợt 1 rồi đợt 2)"
     )
