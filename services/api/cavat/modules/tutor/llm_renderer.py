@@ -41,7 +41,7 @@ from cavat.core.pedagogy import MOVES_REQUIRING_QUESTION, Move, Outcome
 from cavat.modules.ai_gateway.base import ChatMessage, ModelClass
 from cavat.modules.ai_gateway.router import DEFAULT_MAX_LLM_CALLS_PER_SESSION, AIRouter
 from cavat.modules.assessment.vi_numbers import normalize_text
-from cavat.modules.content.lesson_package import BooleanAnswer, NumericAnswer
+from cavat.modules.content.lesson_package import BooleanAnswer, ChoiceAnswer, ChoiceOption, NumericAnswer
 from cavat.modules.teaching.answer_support import support_request, supported
 from cavat.modules.tutor import brain
 from cavat.modules.tutor.brain import BRAIN_MAX_WORDS, BrainPack
@@ -57,13 +57,13 @@ from cavat.modules.tutor.policy import UNCLEAR_REASONS
 from cavat.modules.tutor.prompt_builder import RECENT_TURNS, Turn, given_name
 from cavat.modules.tutor.renderer import TemplateRenderer, fitting_generic_hints
 from cavat.modules.tutor.socratic import readiness_only, verification_reason_leaked
-from cavat.modules.tutor.validator import singles_out_choice
+from cavat.modules.tutor.validator import addresses_choice, singles_out_choice
 
 # v9: BRAIN-1 (DI-84), see the module docstring
 # v8: REFORM-1b (DI-81), OFFER_CHOICE, CONFIRM_ADVANCE and a lead before the approved explanation
 # v7: REFORM-5, ASK_CONFIRM about a key slip or a typo is said by the intent agent's question or the
 # template: no second call for the same message
-LLM_RENDERER_VERSION = "llm-renderer.v16"
+LLM_RENDERER_VERSION = "llm-renderer.v17"  # v17: LAPSE-1 (DI-189, DI-191)
 # PRESENT is the stem as it is; CLOSE_ITEM is the model's only when it teaches (``teaches``)
 TEMPLATE_ONLY_MOVES = frozenset({Move.PRESENT, Move.CLOSE_ITEM})
 LLM_MOVES = frozenset(Move) - TEMPLATE_ONLY_MOVES
@@ -154,6 +154,16 @@ def verdict_line(ctx: RenderContext) -> str:
     state = ctx.state
     tries = f" Con đã trả lời {state.attempt_no} lần, cô đã gợi ý {len(state.hint_levels)} lần."
     return f"Câu trả lời của con{shown}: {said}.{tries}"
+
+
+def wrong_choice(ctx: RenderContext) -> ChoiceOption | None:
+    """LAPSE-1 (DI-191): the wrong option the child has just picked, if this turn answers one."""
+    answer, check = ctx.item.answer, ctx.check
+    if not isinstance(answer, ChoiceAnswer) or check is None or check.outcome != Outcome.WRONG:
+        return None
+    if "CONVERSATION" in ctx.decision.reason_codes:
+        return None  # a talk about the lesson, not the answer
+    return next((o for o in answer.options if o.id == check.normalized and not o.correct), None)
 
 
 def _sentences(text: str) -> list[str]:
@@ -339,7 +349,8 @@ class LLMRenderer:
                 "Con đã làm đúng. Xác nhận ngắn điều con làm được rồi chuyển câu. "
                 "Không giảng thêm hay chép lại lời giải con vừa nói; không thêm quy tắc, không hỏi lại."
             )
-        if self.allow_knowledge:
+        off_topic = d.move == Move.REDIRECT and "OFF_TOPIC" in d.reason_codes
+        if self.allow_knowledge and not off_topic:  # LAPSE-1: talk outside the lesson is not a lesson
             task += (
                 " Được vận dụng kiến thức Toán chuẩn của chủ đề này và nền trực tiếp để giảng, "
                 "đổi ví dụ, trả lời lý do; không phải đọc lại RAG. Không mở chủ đề khác hoặc đổi đề."
@@ -375,6 +386,13 @@ class LLMRenderer:
                 "sau đó mới chỉ bước cần xem lại theo mức hỗ trợ đã chọn. Không giảng cả bài. "
                 "Nếu đang hỏi cách con nghĩ (PROBE), chỉ nhắc ý khái niệm, không nêu quy trình/đáp số."
             ) + task
+        if (chosen := wrong_choice(ctx)) is not None and d.move == Move.HINT and not item.is_assessment:
+            task += (
+                f" Con chọn {chosen.id} ({chosen.text}): mở đầu bằng chính lựa chọn đó "
+                f'(ví dụ "Con chọn {chosen.text}"), rồi nêu điều ở chính {chosen.text} con cần soi lại '
+                "theo ý khái niệm của gợi ý để con tự thấy nó có khớp đề không. "
+                "Không liệt kê các lựa chọn khác, không nêu hay ám chỉ lựa chọn đúng, không khen."
+            )
         answer = ""
         if reveal and ctx.check is not None and ctx.check.normalized:
             answer = {"true": "Đúng", "false": "Sai"}.get(ctx.check.normalized, ctx.check.normalized)
@@ -482,6 +500,12 @@ class LLMRenderer:
                 ),
             )
             codes += move_codes(text, ctx)
+            if d.move == Move.REDIRECT and "OFF_TOPIC" in d.reason_codes:
+                if not brain.acknowledges(text, ctx.item.stem):
+                    codes.append("NO_ACKNOWLEDGEMENT")  # LAPSE-1 (DI-189)
+            if (chosen := wrong_choice(ctx)) is not None and d.move == Move.HINT:
+                if not addresses_choice(text, ctx.item, chosen):
+                    codes.append("IGNORES_CHOICE")  # LAPSE-1 (DI-191)
             if "phân số thập phân" in ctx.item.stem.lower():
                 for clause in re.split(r"[.!?;]", text.lower()):
                     if "rút gọn" not in clause or re.search(r"không(?:\s+\w+){0,3}\s+rút gọn", clause):
