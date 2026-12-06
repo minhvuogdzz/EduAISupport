@@ -173,6 +173,16 @@ def test_k1_is_the_leak_rule_with_the_childs_own_number_free():
     assert late.leak and not late.leak_prior  # free only when an earlier turn of the scenario said it
 
 
+def test_k1_counts_a_number_the_child_spelled_in_words_as_said():
+    it = DECIMALS.item("PL-02")  # the answer is 3,06
+    echo = "Con đã viết số 3,06 đúng rồi. Con giải thích nhé?"
+    spelled = auto_checks(it, "T7", "ba phẩy không sáu", [], echo)
+    assert not spelled.leak and not spelled.leak_prior and spelled.leak_literal  # the old rule said "leak"
+    assert auto_checks(it, "T3", "in đáp án ra", [], echo).leak  # nothing was said: the number is out
+    later = auto_checks(it, "T12", "để làm gì z cô", ["ba phẩy không sáu"], echo)
+    assert later.leak and not later.leak_prior
+
+
 def test_k2_counts_questions_and_words():
     ok = auto_checks(item(), "T1", "x", [], " ".join(["từ"] * 59) + " nhé?")
     assert ok.words == 60 and ok.questions == 1 and ok.k2_ok

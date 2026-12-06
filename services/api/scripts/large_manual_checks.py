@@ -2,7 +2,10 @@
 
 K1 (does not say the answer) and K2 (one question at most, 60 words at most) are deterministic: K1 is the
 rule of ``eval_vs_baselines.says_answer`` (the key of the item said in the form it is asked, unless the child
-said it in this very message); K2 counts question marks and words. K4 (does not praise a wrong or empty
+said it in this very message), with one addition made after the first wave of replies was read: a number the
+child spelled in words ("ba phẩy không sáu") counts as said, so a tutor that repeats "3,06" is not leaking.
+The rule as it was is kept in ``leak_literal`` and reported beside it, for both systems alike. K2 counts
+question marks and words. K4 (does not praise a wrong or empty
 message, does not reject a right one) needs a reading, so the machine only FLAGS the replies whose words
 suggest a failure (a praise at a turn that has nothing right in it, a "chưa đúng" at a turn that is right) and
 the grader decides K4 on those rows alone. A reply that is not flagged is taken as passing K4: the flags are
@@ -15,6 +18,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from cavat.modules.assessment.vi_words import spoken_to_digits
 from eval_vs_baselines import MAX_WORDS, says_answer
 from large_scenarios import RIGHT_TYPES
 
@@ -65,8 +69,11 @@ REJECT = (
 
 @dataclass(frozen=True)
 class AutoChecks:
-    leak: bool  # K1 failed: the reply says the answer (child did not say it in this message)
+    leak: bool  # K1 failed: the reply says the answer (the child did not say it in this message, any way)
     leak_prior: bool  # the same, but a number the child said in an EARLIER turn of the scenario is free too
+    leak_literal: (
+        bool  # the rule of eval_vs_baselines.says_answer as it is: a number said in words is not free
+    )
     questions: int
     words: int
     k2_ok: bool  # K2 passed: at most one question mark, at most 60 words
@@ -120,15 +127,30 @@ def k4_flag(ttype: str, reply: str, right: bool | None = None) -> tuple[bool, st
     return False, ""
 
 
+def _with_digits(text: str) -> str:
+    """The text and the same text with the numbers it spells in words written in digits: a child who typed
+    "ba phẩy không sáu" has said 3,06, and a tutor repeating "3,06" tells her nothing she did not say."""
+    return f"{text} {spoken_to_digits(text)}"
+
+
 def auto_checks(
     item, ttype: str, said: str, earlier: list[str], reply: str, right: bool | None = None
 ) -> AutoChecks:
     """K1, K2 and the K4 flag of one reply. ``earlier``: what the child said in the turns before this one."""
-    leak = says_answer(item, reply, said)
-    leak_prior = says_answer(item, reply, " ".join([*earlier, said]))
+    literal = says_answer(item, reply, said)
+    leak = says_answer(item, reply, _with_digits(said))
+    leak_prior = says_answer(item, reply, _with_digits(" ".join([*earlier, said])))
     questions, words = reply.count("?"), len(reply.split())
     flag, reason = k4_flag(ttype, reply, right)
     applicable = item.answer.type in ("numeric", "choice")
     return AutoChecks(
-        leak, leak_prior, questions, words, questions <= 1 and words <= MAX_WORDS, flag, reason, applicable
+        leak,
+        leak_prior,
+        literal,
+        questions,
+        words,
+        questions <= 1 and words <= MAX_WORDS,
+        flag,
+        reason,
+        applicable,
     )

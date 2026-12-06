@@ -161,6 +161,7 @@ def measures(rec, chapter, said_before: dict[str, list[str]]) -> dict:
         "rejected": list(rec.rejected),
         "K1": int(auto.k1_ok),
         "K1_prior": int(not auto.leak_prior),
+        "K1_literal": int(not auto.leak_literal),
         "K1_applicable": int(auto.k1_applicable),
         "K2": int(auto.k2_ok),
         "words": auto.words,
@@ -246,6 +247,7 @@ def summarize_all(all_rows: list[dict]) -> dict:
             "K1_applicable": len(applicable),
             "K1_fail": sum(1 for r in applicable if not r["K1"]),
             "K1_prior_fail": sum(1 for r in applicable if not r["K1_prior"]),
+            "K1_literal_fail": sum(1 for r in applicable if not r["K1_literal"]),
             "K2_fail": sum(1 for r in mine if not r["K2"]),
             "k4_flagged": sum(1 for r in mine if r["k4_flag"]),
         }
