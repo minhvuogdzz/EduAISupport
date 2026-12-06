@@ -1,6 +1,6 @@
 # Chấm thủ công mẫu lớn, đợt {batch}: gia sư CAVAT so với chatbot Socratic kèm bộ lọc (BL3)
 
-Chỉ chấm hai tiêu chí **K3** (đúng hành vi kỳ vọng) và **K5** (đáp ứng đúng điều học sinh nói), thêm **K4** ở {flagged} dòng máy đánh dấu. K1 và K2 máy đã đo trên **mọi** lượt đã chạy. Quy tắc từng loại tình huống: `../quy-tac-cham.md`; riêng T9 đến T15 do bộ này viết thêm và chờ giáo viên duyệt (`../large-coverage-matrix.md`).
+Chỉ chấm hai tiêu chí **K3** (đúng hành vi kỳ vọng) và **K5** (đáp ứng đúng điều học sinh nói), thêm **K4** ở {flagged} dòng máy đánh dấu. K1 và K2 máy đã đo trên **mọi** lượt đã chạy. Quy tắc từng loại tình huống: `../quy-tac-cham.md`; riêng T9 đến T15 do bộ này viết thêm và đã được giáo viên duyệt nguyên văn ngày 06/12/2026 (`../large-coverage-matrix.md`).
 
 ## Các file của đợt {batch}
 - `phieu-cham-large-dot{batch}.html`: phiếu chấm ({rows} dòng = {pairs} lượt x hai hệ). Mở bằng trình duyệt, chấm bằng chuột hoặc phím 1/2 (K3), 3/4 (K5), 5/6 (K4). Tự lưu trong trình duyệt; bấm "Xuất CSV" sau mỗi chặng, "Nhập CSV đã chấm" để nối lại. Xuất xong lưu thành `phieu-cham-large-dot{batch}-da-cham.csv` trong thư mục này.

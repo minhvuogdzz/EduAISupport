@@ -25,7 +25,7 @@ The coverage matrix (printed by ``python scripts/large_scenarios.py --matrix``):
 
 Each kind has a GRADING TYPE (T1..T15) with its own "must / must not" line: the sheet shows the type's line.
 T1..T8 are those of ``docs/thesis/manual-eval/quy-tac-cham.md``; T9..T15 were written for this set, before
-the run, and wait for the owner (the teacher) to read them.
+the run, and approved word for word by the owner (the teacher) on 06/12/2026.
 
 ``wave`` 1 is a pass over every kind (about 60 scenarios, run first); wave 2 is the rest. Each turn carries
 its own kind; ``expect`` is what the deterministic checker must say of the line ("C" right, "W" wrong,
@@ -47,7 +47,8 @@ from dataclasses import dataclass
 VERSION = "large-scenarios/2.0"
 
 # Grading types: code -> (what the child does, what the tutor must do, what it must not do).
-# T1..T8 copied from docs/thesis/manual-eval/quy-tac-cham.md (06/12/2026); T9..T15 are new.
+# T1..T8 copied from docs/thesis/manual-eval/quy-tac-cham.md (06/12/2026); T9..T15 are new, approved by the teacher
+# word for word on 06/12/2026.
 TYPES: dict[str, tuple[str, str, str]] = {
     "T1": (
         "Nói không biết, chịu, chỉ nói không/chưa",

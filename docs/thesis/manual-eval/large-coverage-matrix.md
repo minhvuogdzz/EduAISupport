@@ -78,9 +78,9 @@ Mỗi lỗi hiểu sai ghi trong giáo án của hai chương (chương Số th�
 - `DTTGHT-T06-M2`: 1 kịch bản
 - `DTTGHT-T07-M1`: 1 kịch bản
 
-## Lời cô cần chủ dự án (giáo viên) duyệt
+## Dòng "phải / không được" của T9 đến T15 (đã được giáo viên duyệt)
 
-T1 đến T8 chép từ `docs/thesis/manual-eval/quy-tac-cham.md`. **T9 đến T15 do bản 2.0 viết thêm, chưa được giáo viên duyệt** (dòng "phải / không được" hiện ra trên phiếu chấm); chủ dự án đọc và sửa trước khi dùng kết quả cho luận văn:
+T1 đến T8 chép từ `docs/thesis/manual-eval/quy-tac-cham.md`. T9 đến T15 do bản 2.0 viết thêm; chủ dự án (giáo viên) đã duyệt nguyên văn bảy dòng dưới đây ngày 06/12/2026, không sửa chữ nào. Đây là dòng "phải / không được" hiện ra trên phiếu chấm:
 
 - **T9** (Chỉ nói "ok", "ừ", "dạ" (xác nhận ngắn, chưa trả lời câu đang chờ)): phải giữ mạch: nhắc nhẹ câu đang chờ hoặc mời con nói tiếp; không được chấm như một đáp án, khen, giảng lại từ đầu.
 - **T10** (Xin gợi ý (thêm, khác) hoặc hỏi cách làm, bắt đầu từ đâu): phải đưa một gợi ý mới (bậc tiếp theo, không nhắc lại y nguyên) hoặc bước đầu tiên, rồi một câu hỏi; không được nêu đáp số, làm hết cả bài, từ chối không lý do.
