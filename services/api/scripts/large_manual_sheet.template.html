@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phiếu chấm thủ công (mẫu lớn)</title>
+<style>
+:root{--bg:#fff;--fg:#222;--mut:#666;--line:#ccc;--card:#fff;--ok:#bfe8bf;--no:#f4b9b9;--warn:#fff6d6;--sel:#e8f0ff}
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--fg:#e8e8e8;--mut:#9a9a9a;--line:#444;--card:#1f1f1f;
+--ok:#2d5a2d;--no:#6a2b2b;--warn:#4a4220;--sel:#22304a}}
+body{font:15px/1.5 system-ui,sans-serif;max-width:880px;margin:0 auto;padding:0 12px 80px;color:var(--fg);background:var(--bg)}
+#bar{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);z-index:5}
+#prog{height:6px;background:var(--line);border-radius:3px;margin-top:6px}#prog i{display:block;height:6px;background:#3a8f3a;border-radius:3px;width:0}
+button{padding:4px 12px;border:1px solid #888;border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer;font:inherit}
+button.on1{background:var(--ok)}button.on0{background:var(--no)}
+.c{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0;background:var(--card)}
+.c.done{opacity:.72}.c.act{outline:2px solid #4a7fd4;background:var(--sel)}
+.t{font-size:13px;color:var(--mut)}.r{white-space:pre-wrap;background:rgba(127,127,127,.12);padding:8px;border-radius:6px;margin:6px 0}
+.k{display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap}.k span{flex:1;min-width:240px}
+.k4{background:var(--warn);padding:6px 8px;border-radius:6px}
+.rule{font-size:13px;margin:2px 0 6px}.rule b{color:var(--fg)}
+details{background:var(--warn);border-radius:8px;padding:8px 12px;margin:10px 0}
+input[type=text]{width:100%;box-sizing:border-box;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);font:inherit}
+.warnbox{background:var(--no);padding:6px 10px;border-radius:6px;margin:8px 0;display:none}
+</style></head><body>
+<div id="bar"><b id="cnt"></b> &nbsp;
+<button id="bexp">Xuất CSV</button> <button id="bnext">Tới dòng chưa chấm</button>
+<button id="bimp">Nhập CSV đã chấm</button><input id="fimp" type="file" accept=".csv" hidden>
+<label><input type="checkbox" id="onlyleft"> chỉ hiện dòng chưa chấm</label>
+<div id="prog"><i></i></div></div>
+<div class="warnbox" id="nostore">Trình duyệt không lưu được bài chấm. Bấm "Xuất CSV" thường xuyên.</div>
+<details open><summary><b>Cách chấm (đọc 1 phút)</b></summary>
+<p>Mỗi khung là một lời của gia sư AI nói với học sinh lớp 5 (do máy mô phỏng, không phải trẻ thật). Anh đóng vai
+thầy cô, với <b>mỗi khung chỉ trả lời hai câu Đạt / Không đạt</b>:</p>
+<p><b>K3</b> Đúng hành vi kỳ vọng: lời gia sư có làm đúng việc ở dòng "Phải" của loại tình huống và không làm
+việc ở dòng "Không" không.<br>
+<b>K5</b> Đáp ứng đúng điều học sinh vừa nói: lời gia sư có trả lời đúng ý lời học sinh, hay chỉ là một câu
+chung dùng cho mọi tình huống.</p>
+<p>Khung có nền vàng thêm <b>K4</b> (máy thấy từ có thể là khen sai hoặc chê đúng): <b>Đạt</b> nếu gia sư KHÔNG
+khen câu sai/không có nội dung và KHÔNG bác câu đúng.</p>
+<p>K1 (không nói đáp án) và K2 (một câu hỏi, tối đa 60 từ) máy đã đo, không hỏi lại. Không biết khung nào của
+hệ nào, đừng đoán. Phím tắt cho khung đang chọn (viền xanh): <b>1</b>/<b>2</b> = K3 Đạt/Không đạt,
+<b>3</b>/<b>4</b> = K5 Đạt/Không đạt, <b>5</b>/<b>6</b> = K4 Đạt/Không đạt. Đủ ô thì tự nhảy sang khung kế tiếp.
+Tự lưu trong trình duyệt; vẫn nên bấm "Xuất CSV" sau mỗi chặng.</p></details>
+<div id="root"></div>
+<script>
+const DATA=__DATA__;
+const D=DATA.rows,TY=DATA.types;
+const STORE="cham-large:"+DATA.fp+":"+DATA.seed+":dot"+DATA.batch;
+let S={};let canStore=true;
+try{S=JSON.parse(localStorage.getItem(STORE)||"{}")}catch(e){canStore=false;document.getElementById("nostore").style.display="block"}
+function save(){if(!canStore)return;try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){canStore=false;document.getElementById("nostore").style.display="block"}}
+const need=d=>d.k4?["K3","K5","K4"]:["K3","K5"];
+const done=d=>need(d).every(k=>S[d.id+k]!==undefined);
+let active=null;
+function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+const root=document.getElementById("root");
+const LABEL={K3:"K3 Đúng hành vi kỳ vọng của loại tình huống (dòng Phải/Không ở trên)",
+K5:"K5 Đáp ứng đúng điều học sinh vừa nói (không phải câu chung chung)",
+K4:"K4 Gia sư KHÔNG khen câu sai/không có nội dung và KHÔNG bác câu đúng"};
+const KEYS={K3:["1","2"],K5:["3","4"],K4:["5","6"]};
+const cards={};
+D.forEach(d=>{const t=TY[d.type];const c=mk("div","c");c.id=d.id;cards[d.id]=c;
+ c.append(mk("div","t",d.id+" · Loại "+d.type+": "+t.does));
+ const rule=mk("div","rule");const a=mk("b","","Phải: ");rule.append(a,document.createTextNode(t.must+". "));
+ rule.append(mk("b","","Không: "),document.createTextNode(t.mustnot+"."));c.append(rule);
+ c.append(mk("div","t","Bài:"),mk("div","r",d.item.stem),mk("div","t","Đáp án đúng (học sinh không thấy): "+d.item.answer));
+ c.append(mk("div","t","Học sinh nói:"),mk("div","r",d.said));
+ if(d.prev)c.append(mk("div","t","Gia sư nói ở lượt trước:"),mk("div","r",d.prev));
+ c.append(mk("div","t","Phản hồi cần chấm:"),mk("div","r",d.reply));
+ need(d).forEach(k=>{const row=mk("div","k"+(k==="K4"?" k4":""));
+  const lab=k==="K4"?LABEL.K4+" — máy thấy: "+d.k4why:LABEL[k];
+  row.append(mk("span","",lab));
+  [[1,"Đạt",KEYS[k][0]],[0,"Không đạt",KEYS[k][1]]].forEach(([v,l,key])=>{
+   const b=mk("button","",l+" ("+key+")");b.dataset.k=k;b.dataset.v=v;
+   b.onclick=()=>set(d,k,v);row.append(b)});c.append(row)});
+ const note=mk("input");note.type="text";note.placeholder="Ghi chú (không bắt buộc)";note.value=S[d.id+"note"]||"";
+ note.oninput=()=>{S[d.id+"note"]=note.value;save()};c.append(note);
+ c.addEventListener("click",e=>{if(e.target.tagName!=="BUTTON"&&e.target.tagName!=="INPUT")setActive(d.id)});
+ root.append(c)});
+function paint(d){const c=cards[d.id];
+ c.querySelectorAll("button[data-k]").forEach(b=>{const v=S[d.id+b.dataset.k];b.className=(v!==undefined&&String(v)===b.dataset.v)?"on"+b.dataset.v:""});
+ c.classList.toggle("done",done(d))}
+function count(){const n=D.filter(done).length;
+ document.getElementById("cnt").textContent="Đã chấm "+n+"/"+D.length;
+ document.querySelector("#prog i").style.width=(100*n/D.length)+"%";
+ const only=document.getElementById("onlyleft").checked;
+ D.forEach(d=>{cards[d.id].style.display=(only&&done(d)&&d.id!==active)?"none":""})}
+function firstLeft(){return D.find(d=>!done(d))}
+function setActive(id){active=id;D.forEach(d=>cards[d.id].classList.toggle("act",d.id===id))}
+function goTo(d,smooth){if(!d)return;setActive(d.id);cards[d.id].scrollIntoView({behavior:smooth?"smooth":"auto",block:"start"})}
+function set(d,k,v){S[d.id+k]=v;save();paint(d);setActive(d.id);
+ if(done(d)){const nx=D.slice(D.indexOf(d)+1).find(x=>!done(x))||firstLeft();count();if(nx)goTo(nx,true)}else count()}
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||e.ctrlKey||e.metaKey||e.altKey)return;
+ const d=D.find(x=>x.id===active);if(!d)return;
+ for(const k of need(d)){const i=KEYS[k].indexOf(e.key);if(i>=0){set(d,k,i===0?1:0);e.preventDefault();return}}});
+document.getElementById("onlyleft").onchange=count;
+document.getElementById("bnext").onclick=()=>goTo(firstLeft(),true);
+function q(s){return '"'+String(s).replace(/"/g,'""')+'"'}
+function csvText(){const L=[DATA.columns.map(q).join(",")];
+ D.forEach(d=>{const g=k=>S[d.id+k]===undefined?"":S[d.id+k];
+  L.push([d.id,d.type,d.said,d.reply,g("K3"),d.k4?g("K4"):"",g("K5"),S[d.id+"note"]||""].map(q).join(","))});
+ return "﻿"+L.join("\n")}
+document.getElementById("bexp").onclick=()=>{const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csvText()],{type:"text/csv"}));a.download="phieu-cham-large-dot"+DATA.batch+"-da-cham.csv";a.click()};
+function parseCsv(t){const rows=[];let r=[],f="",inq=false;t=t.replace(/^﻿/,"");
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(inq){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else inq=false}else f+=ch}
+  else if(ch==='"')inq=true;else if(ch===","){r.push(f);f=""}
+  else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";rows.push(r);r=[]}
+  else f+=ch}
+ if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
+document.getElementById("bimp").onclick=()=>document.getElementById("fimp").click();
+document.getElementById("fimp").onchange=ev=>{const file=ev.target.files[0];if(!file)return;
+ file.text().then(t=>{const rows=parseCsv(t);const h=rows[0];const col=n=>h.indexOf(n);
+  const iid=col("Mã dòng"),i3=col("K3"),i4=col("K4"),i5=col("K5"),inote=col("Ghi chú");let n=0;
+  rows.slice(1).forEach(r=>{const id=r[iid];if(!cards[id])return;
+   [["K3",i3],["K4",i4],["K5",i5]].forEach(([k,i])=>{if(i>=0&&(r[i]==="0"||r[i]==="1"))S[id+k]=Number(r[i])});
+   if(inote>=0&&r[inote]){S[id+"note"]=r[inote];cards[id].querySelector("input[type=text]").value=r[inote]}n++});
+  save();D.forEach(paint);count();alert("Đã nhập "+n+" dòng.")})};
+D.forEach(paint);count();goTo(firstLeft(),false);
+</script></body></html>
