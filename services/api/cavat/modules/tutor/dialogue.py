@@ -14,10 +14,22 @@ from cavat.core.pedagogy import Outcome
 from cavat.core.vi_text import fold, normalize
 from cavat.modules.assessment.math_checker import CheckResult, _check_facts, check_answer, parse_verdict
 from cavat.modules.assessment.student_intent import asks_question
-from cavat.modules.content.lesson_package import BooleanAnswer, Item, KeyFacts, LessonPackage, OpenAnswer
+from cavat.modules.assessment.vi_numbers import extract_numbers
+from cavat.modules.content.lesson_package import (
+    BooleanAnswer,
+    ChoiceAnswer,
+    Item,
+    KeyFacts,
+    LessonPackage,
+    OpenAnswer,
+)
+from cavat.modules.rag.analyzers import content_words
 
 DIALOGUE_VERSION = 2
-CURRENT_DIALOGUE_VERSION = 3
+# 4 (LAPSE-1, DI-190): a choice answered by the property that sets the right option apart already says why.
+# New inputs are recorded with this number and replayed with it; an older input keeps its older reading.
+CURRENT_DIALOGUE_VERSION = 4
+DESCRIBED_ANSWER_VERSION = 4
 _OPPOSITES = (("trong", "ngoài"),)
 
 
@@ -322,3 +334,38 @@ def question_tail(text: str) -> str:
         ),
         "",
     )
+
+
+# Numbers a child says in words ("mẫu là mười"): extract_numbers reads digits only.
+_SPOKEN_NUMBERS = {
+    "không": 0, "một": 1, "hai": 2, "ba": 3, "bốn": 4, "năm": 5, "sáu": 6, "bảy": 7, "tám": 8, "chín": 9,
+    "mười": 10, "trăm": 100, "nghìn": 1000, "ngàn": 1000,
+}  # fmt: skip
+
+
+def _folded_content(text: str) -> set[str]:
+    return {fold(w) for w in content_words(text) if len(fold(w)) >= 3}
+
+
+def _values(text: str) -> set[Fraction]:
+    spoken = {Fraction(v) for w, v in _SPOKEN_NUMBERS.items() if re.search(rf"\b{w}\b", text.lower())}
+    return {n.value for n in extract_numbers(text)} | spoken
+
+
+def states_criterion(item: Item, text: str) -> bool:
+    """DI-190 (LAPSE-1): a choice item answered in words that say what sets the right option apart, "cái có
+    mẫu là mười ạ" for "phân số nào là phân số thập phân", has said why: no "vì sao" is asked again.
+
+    Both must hold: a word of the item's own solution that neither the question nor an option has ("mẫu"),
+    and a number of that solution that is not one of the options ("mười", "10"). "cái thứ hai", "chỉ cái
+    7/10" or "cái có mẫu" name no property and still get the question. The grade is not decided here: the
+    checker already found the option right."""
+    answer = item.answer
+    if not isinstance(answer, ChoiceAnswer):
+        return False
+    solution = " ".join([item.explanation or "", *item.worked_solution])
+    seen = _folded_content(" ".join([item.stem, *(o.text for o in answer.options)]))
+    if not _folded_content(text) & (_folded_content(solution) - seen):
+        return False
+    options = {n.value for o in answer.options for n in extract_numbers(o.text)}
+    return bool((_values(text) - options) & _values(solution))

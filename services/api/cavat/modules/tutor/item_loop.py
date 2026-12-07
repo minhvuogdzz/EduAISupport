@@ -93,11 +93,13 @@ from cavat.modules.tutor.contracts import (
 )
 from cavat.modules.tutor.dialogue import (
     CURRENT_DIALOGUE_VERSION,
+    DESCRIBED_ANSWER_VERSION,
     DIALOGUE_VERSION,
     boolean_read,
     numeric_helper,
     parts_read,
     relation_step,
+    states_criterion,
 )
 from cavat.modules.tutor.llm_renderer import teaches_again, word_cap
 from cavat.modules.tutor.policy import (
@@ -694,6 +696,12 @@ class ItemTutor:
             if (
                 {"TERM", "SOLUTION"}.intersection(judged.cues)
                 and re.search(r"\b(?:vì|nên)\b", text.lower())
+                and not math_errors(text)
+            ) or (
+                # LAPSE-1 (DI-190): a choice picked by the property that sets it apart has said why
+                self._dialogue_version >= DESCRIBED_ANSWER_VERSION
+                and self.package.subject == "math"
+                and states_criterion(self.item, text)
                 and not math_errors(text)
             ):
                 check = replace(check, detail={**check.detail, "reason_supplied": True})
