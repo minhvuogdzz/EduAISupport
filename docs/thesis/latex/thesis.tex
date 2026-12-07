@@ -17,7 +17,7 @@
 % \usepackage[utf8]{inputenc}
 \usepackage{amsmath}
 \usepackage{amsfonts}
-\usepackage{amssymb}
+\usepackage{amssymb} 
 \usepackage{subcaption}
 \usepackage{graphicx}
 % \usepackage{caption}
@@ -46,6 +46,15 @@
 \usepackage{tabularx}
 \usepackage{float}
 \usepackage{pgfplots}
+\definecolor{hlcell}{HTML}{FFE58F}
+\newsavebox{\noibatbox}
+% Tô nổi bật một ô số liệu; chỉ cần xcolor, tự xuống dòng khi chữ rộng hơn cột.
+\newcommand{\noibat}[1]{{\setlength{\fboxsep}{1.8pt}\sbox{\noibatbox}{\bfseries\boldmath #1}%
+\ifdim\wd\noibatbox>\dimexpr\linewidth-2\fboxsep\relax
+\colorbox{hlcell}{\parbox[t]{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright\bfseries\boldmath #1}}%
+\else\colorbox{hlcell}{\usebox{\noibatbox}}\fi}}
+\usepackage{etoolbox}
+\AtBeginEnvironment{table}{\linespread{1.0}\selectfont\renewcommand{\arraystretch}{1.15}}
 \newcommand{\rid}[1]{\texttt{#1}}
 \pgfplotsset{compat=1.16}
 \usepgfplotslibrary{groupplots}
@@ -96,6 +105,8 @@
 
 \begin{document}
 \input{cover}\newpage\cleardoublepage
+\setcounter{page}{1}
+\pagenumbering{roman}
 
 % Lời cảm ơn
 \input{chapters/acknowledgement}\newpage\cleardoublepage
@@ -103,6 +114,8 @@
 \input{chapters/abtract_vi}\newpage\cleardoublepage
 % Lời cam đoan
 \input{chapters/assurance}\newpage\cleardoublepage
+% Phê duyệt của cán bộ hướng dẫn
+\input{chapters/approval}\newpage\cleardoublepage
 
 \addcontentsline{toc}{chapter}{Mục lục}
 \tableofcontents\newpage\cleardoublepage

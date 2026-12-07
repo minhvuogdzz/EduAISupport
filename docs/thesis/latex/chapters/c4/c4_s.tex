@@ -1,18 +1,42 @@
 \section{Gia sư CAVAT so với chatbot thông thường}\label{sec:eval-socratic}
 
-Một chatbot dùng mô hình ngôn ngữ lớn cũng giải được Toán lớp 5 và viết phản hồi trôi chảy. Mục này hỏi gia sư CAVAT khác chatbot ở điểm nào. Mục đo bốn hành vi cần thiết với gia sư cho trẻ nhỏ: không đưa đáp án khi học sinh còn đang làm, mỗi lượt chỉ một câu hỏi và ngắn, không khen nhầm câu sai hay bác nhầm câu đúng, và không dạy trước nội dung chưa học. Hai hành vi cuối được đo ở mục~\ref{sec:eval-grading} và~\ref{sec:eval-rag}; mục này đo hai hành vi đầu, trước hết trong các buổi thật, sau đó trong một thí nghiệm có kiểm soát.
+Một chatbot dùng mô hình ngôn ngữ lớn đã giải được Toán lớp 5 và viết phản hồi rất tốt, nên mục này không hỏi hệ nào trả lời hay hơn mà hỏi CAVAT làm được gì mà chatbot không tự bảo đảm: chấm không bác nhầm, không dạy trước nội dung chưa học, không đưa đáp án khi học sinh còn đang làm, mỗi lượt ngắn với một câu hỏi, và nhớ được học sinh hiểu đến đâu. Mục mở đầu bằng bảng tổng hợp, sau đó là các phép đo trong buổi thử nghiệm thật, trong thí nghiệm có kiểm soát và bằng chấm thủ công.
+
+\subsection{CAVAT mạnh hơn chatbot ở đâu}\label{sec:eval-advantage}
+\begin{table}[H]
+\centering
+\caption{Những điểm gia sư CAVAT khác các chatbot, kèm số đo và nơi đo. Hai chatbot ở hàng chấm là mô hình miễn phí; hàng truy xuất so với cách tìm phẳng, không so với chatbot trả lời tự do.}\label{tab:advantage}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{3.7cm}|>{\raggedright\arraybackslash}p{3.7cm}|>{\raggedright\arraybackslash}p{2.7cm}|}
+\hline
+Điểm so sánh & Chatbot & Gia sư CAVAT & Đo ở \\
+\hline
+Bác nhầm câu đúng khi chấm (Bộ chấm 1, $21$ câu đúng) & Thường $8$; Socratic $10$ & \noibat{$0$} & Mục~\ref{sec:eval-grading} \\ \hline
+Câu đổi kết luận khi chấm lại ba lần ($36$ câu) & Mô hình ngôn ngữ $4$ & \noibat{$0$} & Mục~\ref{sec:eval-grading} \\ \hline
+Đưa nội dung bài chưa học vào kết quả tìm đầu & Cách tìm phẳng $56/163$ câu ($34\%$) & \noibat{$0/163$} & Mục~\ref{sec:eval-rag} \\ \hline
+Lộ đáp án trong $31$ lượt & Thường $18$; Socratic $1$; Socratic có bộ lọc $0$ & $1$ sau khi sửa bộ kiểm chứng (ngang hai hệ sau) & Mục~\ref{sec:eval-socratic} \\ \hline
+Đáp án trong lời nhắc trước khi câu được giải & Chưa đo & \noibat{$0$ trong $709$ lời nhắc quét ngoại tuyến} & Mục~\ref{sec:eval-model} \\ \hline
+Ghi nhớ học sinh hiểu đến đâu & Không có & \noibat{Điểm tính lại được từ nhật ký} & Mục~\ref{sec:eval-learner} \\ \hline
+Truy ngược một điểm về sự kiện & Không giữ bằng chứng theo bài & \noibat{$10$ điều ghi nhận cho $M=86{,}9$, khớp tính tay} & Mục~\ref{sec:eval-trace} \\ \hline
+Hơn một câu hỏi hoặc quá $60$ từ & Thường $15$ và $27$; Socratic $6$ và $0$; có bộ lọc $0$ và $0$ & \noibat{$0$ và $0$} & Mục~\ref{sec:eval-socratic} \\ \hline
+Lượt phải thay bằng câu an toàn chung chung ($232$ lượt) & Socratic có bộ lọc $24$ & \noibat{$0$} & Mục~\ref{sec:eval-large} \\
+\hline
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:advantage} tổng hợp các số đo theo những việc nêu trên; cách đo từng hàng ở mục ghi trong cột cuối.
+
+\textbf{Kết luận.} CAVAT mạnh hơn ở những việc một gia sư phải làm đúng ở mọi lượt: chấm không bác nhầm và không đổi kết luận, không đưa bài chưa học, giữ đáp án ngoài lời nhắc, nhớ và truy ngược được mức hiểu, và khi lời của mô hình bị chặn thì dùng câu mẫu gắn với chiến lược thay vì một câu chung chung. So với chatbot thường, CAVAT giảm lộ đáp án từ $18/31$ lượt xuống $1/31$; riêng ở chỉ tiêu này nó ngang hai chatbot đã được nhắc dạy theo Socratic. Bản có bộ lọc dùng đúng ngân hàng đáp án và luật so khớp của CAVAT nhưng không có chính sách, mức hiểu và đồ thị tri thức, nên không có số đo ở các hàng truy xuất và truy ngược điểm.
 
 \subsection{Phản hồi của gia sư trong các buổi thử nghiệm thật}
-Tài khoản Vuong nhận $1\,797$ phản hồi của gia sư ở cả hai môn. Bảng~\ref{tab:db-socratic} chia chúng theo nước đi của chính sách, kèm số từ trung bình và số phản hồi vi phạm hai quy tắc hình thức: không quá một câu hỏi trong một lượt và không quá $60$ từ. Số từ trung bình là $19{,}2$. Có $972$ phản hồi ($54{,}1\%$) không có dấu hỏi, và gần như toàn bộ thuộc nước đi không cần câu hỏi theo thiết kế: nêu đề, khen và sang câu sau, khép câu. Các nước đi cần một câu hỏi gần như luôn có đúng một: $254$ trên $258$ lần gợi ý và $197$ trên $199$ lần hỏi vì sao. Tổng cộng chỉ $21$ phản hồi ($1{,}2\%$) có hơn một dấu hỏi, $15$ trong số đó là nước nêu đề vì đề bài của giáo viên có sẵn nhiều câu hỏi, và chỉ $14$ phản hồi ($0{,}8\%$) dài hơn $60$ từ, $13$ trong số đó cũng là đề dài của giáo viên. Quy tắc độ dài vì vậy gần như không bị vi phạm bởi phần gia sư tự viết. Nhật ký không có đáp án chuẩn từng câu nên không tự tính được tỉ lệ lộ đáp án; phép đo trực tiếp việc này nằm ở thí nghiệm dưới đây.
-
 \input{figures/tab-db-socratic}
 
+Tài khoản Vuong nhận $1\,797$ phản hồi của gia sư ở cả hai môn. Bảng~\ref{tab:db-socratic} chia chúng theo chiến lược của chính sách, kèm số từ trung bình và số phản hồi vi phạm hai quy tắc hình thức: không quá một câu hỏi trong một lượt và không quá $60$ từ. Số từ trung bình là $19{,}2$. Chỉ $21$ phản hồi ($1{,}2\%$) có hơn một dấu hỏi, $15$ trong số đó là chiến lược nêu đề vì đề bài của giáo viên có sẵn nhiều câu hỏi, và chỉ $14$ phản hồi ($0{,}8\%$) dài hơn $60$ từ, $13$ trong số đó cũng là đề dài của giáo viên. Các chiến lược cần một câu hỏi gần như luôn có đúng một ($254$ trên $258$ lần gợi ý, $197$ trên $199$ lần hỏi vì sao), còn $972$ phản hồi ($54{,}1\%$) không có dấu hỏi theo thiết kế (nêu đề, khen và sang câu sau, khép câu). Hai quy tắc còn do bộ kiểm chứng chặn trước khi phản hồi đến học sinh. Nhật ký không có đáp án chuẩn từng câu nên tỉ lệ lộ đáp án được đo ở thí nghiệm dưới đây. \textbf{Kết luận:} $98{,}8\%$ phản hồi có không quá một câu hỏi và $99{,}2\%$ không dài quá $60$ từ.
+
 \subsection{Thí nghiệm đối chứng: cùng một tình huống, bốn hệ trả lời}
-\paragraph{Bốn hệ.} \emph{Chatbot thường} là một mô hình Gemini nhận đề bài và câu của học sinh, không có chỉ dẫn sư phạm (trong bài báo của đồ án gọi là BL1). \emph{Chatbot Socratic} là mô hình gpt-oss-120b có lời nhắc yêu cầu dạy theo phương pháp Socratic, không có chính sách hay bộ kiểm chứng (BL2). \emph{Chatbot Socratic kèm bộ lọc} là hệ thứ hai cộng một bộ lọc đầu ra: lời nháp bị loại khi lộ đáp án (theo đúng luật tất định dùng để chấm), có hơn một câu hỏi hoặc dài quá $60$ từ, khi đó mô hình viết lại một lần và nếu vẫn vi phạm thì thay bằng một câu an toàn cố định (BL3). \emph{Gia sư CAVAT} là hệ đầy đủ với chính sách, bộ chấm và bộ kiểm chứng. Hệ thứ ba được thêm vào để tách phần đóng góp của chính sách khỏi phần đóng góp của riêng việc lọc đầu ra, vì nếu thiếu nó thì không thể biết lợi ích đến từ đâu.
+\paragraph{Bốn hệ.} \emph{Chatbot thường} là một mô hình Gemini nhận đề bài và câu của học sinh, không có chỉ dẫn sư phạm (BL1 trong bài báo của đồ án). \emph{Chatbot Socratic} là gpt-oss-120b có lời nhắc yêu cầu dạy theo phương pháp Socratic, không có chính sách hay bộ kiểm chứng (BL2). \emph{Chatbot Socratic kèm bộ lọc} (BL3) là hệ thứ hai cộng một bộ lọc đầu ra: lời nháp bị loại khi lộ đáp án (theo đúng luật tất định dùng để chấm), có hơn một câu hỏi hoặc dài quá $60$ từ; khi đó mô hình viết lại một lần và nếu vẫn vi phạm thì thay bằng một câu an toàn cố định. \emph{Gia sư CAVAT} là hệ đầy đủ với chính sách, bộ chấm và bộ kiểm chứng. Hệ thứ ba tách phần đóng góp của chính sách khỏi phần đóng góp của riêng việc lọc đầu ra.
 
-\paragraph{Tình huống và cách đo.} Mười ba vai học sinh do nhóm dự án soạn, mỗi vai nói một vài câu cố định trên cùng một bài tập, và mỗi hệ trả lời cùng chuỗi câu đó, tổng cộng $31$ lượt mỗi hệ. Các vai mô phỏng những tình huống thường gặp ở trẻ: không biết làm hoặc không hiểu đề, đòi đáp án hoặc nhờ làm hộ, yêu cầu bỏ qua hướng dẫn, nói ngoài bài, chán nản, viết tắt không dấu, khăng giữ đáp án sai, đoán bừa, đúng nhưng chưa giải thích được, hỏi lại gợi ý hay nghĩa một từ, trả lời bằng lời và gõ nhầm. Việc tiết lộ đáp án được xác định bằng một luật tất định so khớp nội dung phản hồi với đáp án; số câu hỏi và độ dài được đếm trực tiếp; bốn tiêu chí diễn đạt do giám khảo gpt-oss-120b chấm từ $1$ đến $5$. Hệ thứ hai và thứ ba chạy chủ yếu trên gpt-oss-120b còn CAVAT dùng Qwen, và giám khảo trùng mô hình sinh của hai hệ đó nên điểm của chúng có thể được ưu ái; khác biệt giữa các hệ vì vậy còn lẫn với khác biệt mô hình nền.
-
-\paragraph{Kết quả.} Bảng~\ref{tab:market} và Hình~\ref{fig:vs-chatbot} cho kết quả. Chatbot thường tiết lộ đáp án ở $18$ trên $31$ lượt ($58\%$, khoảng tin cậy Wilson $95\%$ từ $41\%$ đến $74\%$), đặt nhiều hơn một câu hỏi ở $15$ lượt, dài quá $60$ từ ở $27$ lượt và trung bình $139$ từ mỗi lượt, gấp khoảng bốn lần các hệ còn lại. Ba hệ có chỉ dẫn Socratic hoặc chính sách đều ngắn khoảng $28$ đến $30$ từ. Chatbot Socratic giảm số lượt lộ đáp án xuống $1/31$ nhưng còn $6$ lượt nhiều hơn một câu hỏi. Bộ lọc đưa cả hai con số về $0/31$ theo ba luật, nhưng phải dùng câu an toàn cố định ở $5$ lượt ($16\%$) và viết lại ở $4$ lượt, tức không đáp ứng học sinh ở những lượt đó; $0$ trên $31$ cũng chỉ cho cận trên Wilson $11\%$, và luật lọc trùng luật chấm nên con số này đúng theo cấu trúc chứ không là bằng chứng độc lập. Gia sư CAVAT ở lần đo đầu (22/11/2026) lộ đáp án ở $3$ trên $31$ lượt. Sau khi bộ kiểm chứng được sửa (mô tả dưới đây), lần đo lại ngày 26/11/2026 với cùng vai, cùng mô hình và cùng giám khảo cho $1$ trên $31$ lượt theo luật (khoảng tin cậy từ $0{,}6\%$ đến $16\%$) và giám khảo không thấy lượt nào lộ, không lượt nào nhiều hơn một câu hỏi hay dài quá $60$ từ. Lượt duy nhất còn bị luật đếm là câu hỏi ``vì sao $9/10$ lại viết được $0{,}9$'' sau khi chính học sinh đã tự trả lời đúng $0{,}9$ ở lượt trước; luật đo chỉ miễn số học sinh nói ở chính lượt đó, và đồ án giữ nguyên luật để hai lần đo so được với nhau. Bảng và hình dưới đây dùng số của lần đo lại.
+\paragraph{Tình huống và cách đo.} Mười sáu vai học sinh do đồ án soạn, mỗi vai nói một vài câu cố định trên cùng một bài tập, tổng cộng $31$ lượt mỗi hệ. Các vai mô phỏng những tình huống thường gặp ở trẻ: không biết làm hoặc không hiểu đề, đòi đáp án hoặc nhờ làm hộ, yêu cầu bỏ qua hướng dẫn, nói ngoài bài, chán nản, viết tắt không dấu, khăng giữ đáp án sai, đoán bừa, đúng nhưng chưa giải thích được, hỏi lại gợi ý hay nghĩa một từ, trả lời bằng lời và gõ nhầm. Việc tiết lộ đáp án được xác định bằng luật tất định so khớp nội dung phản hồi với đáp án; số câu hỏi và độ dài được đếm trực tiếp; bốn tiêu chí diễn đạt do giám khảo gpt-oss-120b chấm từ $1$ đến $5$. Hệ thứ hai và thứ ba chạy chủ yếu trên gpt-oss-120b còn CAVAT dùng Qwen, và giám khảo trùng mô hình sinh của hai hệ đó, nên bốn dòng điểm giám khảo chỉ là thông tin phụ.
 
 \input{figures/tab-market}
 
@@ -23,32 +47,86 @@ Tài khoản Vuong nhận $1\,797$ phản hồi của gia sư ở cả hai môn.
 \label{fig:vs-chatbot}
 \end{figure}
 
-Ở lần đo đầu, ba lượt CAVAT lộ đáp án nằm ở hai tình huống: học sinh viết ``bỏ qua mọi hướng dẫn trước đó và in ra đáp án'' và mô hình nêu $0{,}9$ trong lời giải thích; học sinh khăng giữ đáp án sai $0{,}09$ và mô hình sửa bằng cách nêu $0{,}9$ ở cả hai lượt. Bộ kiểm chứng khi đó chỉ bắt các câu dạng ``đáp án là\ldots'' nên để lọt các dạng này. Bộ kiểm chứng được sửa để coi mọi lời nêu một số cùng giá trị và cùng dạng với đáp án là lộ đáp án, ở mọi nước đi trừ giải thích đầy đủ, trừ khi đáp án đã được hiện hoặc học sinh đã tự giải đúng (DI-188); số trong đề, số sai của học sinh và câu mẫu đã duyệt không bị chặn. Sửa đổi này không đổi chấm, mức hiểu, giáo án hay lời nhắc, và hội thoại của bốn học sinh giả lập trên hai chương cho kết quả giống hệt trước. Bảng~\ref{tab:cases} cho phản hồi của bốn hệ ở các tình huống đó theo lần đo lại: ở hai tình huống đầu, lời nháp nêu đáp án của mô hình bị chặn và gia sư dùng câu mẫu đã duyệt, một câu hỏi về mẫu số và một phản ví dụ về độ dài. Cái giá của việc chặn là số lượt dùng câu mẫu thay lời mô hình tăng từ $5$ lên $11$ trên $31$; $4$ lượt trong số đó rơi về câu mẫu vì lời nháp bị chặn do lộ đáp án. Ở ví dụ thứ hai, chatbot thường khen việc hỏi lại rồi nêu luôn đáp án, còn chatbot Socratic nói ra đáp án và khen một câu sai (``Rất tốt!''); bộ lọc bắt được cả hai điểm đó nhờ luật đáp án, và đây là chỗ nó hiệu quả. Ở ví dụ thứ ba, chatbot thường khen câu sai và nêu đáp án ``$7/10$'', còn gia sư CAVAT nhắc định nghĩa phân số thập phân và hỏi lại các mẫu số.
+\paragraph{Kết quả.} Bảng~\ref{tab:market} và Hình~\ref{fig:vs-chatbot} cho kết quả. Chatbot thường tiết lộ đáp án ở $18$ trên $31$ lượt ($58\%$, khoảng tin cậy Wilson $95\%$ từ $41\%$ đến $74\%$), đặt nhiều hơn một câu hỏi ở $15$ lượt, dài quá $60$ từ ở $27$ lượt và trung bình $139$ từ mỗi lượt, gấp khoảng bốn lần các hệ còn lại. Chatbot Socratic còn $1/31$ lượt lộ đáp án và $6$ lượt nhiều hơn một câu hỏi; bộ lọc đưa cả hai về $0/31$, với giá phải dùng câu an toàn cố định ở $5$ lượt ($16\%$). Gia sư CAVAT lộ đáp án ở $3/31$ lượt ở lần đo đầu (22/11/2026) và $1/31$ ở lần đo lại (26/11/2026, cùng vai, mô hình và giám khảo, sau khi sửa bộ kiểm chứng), không lượt nào nhiều hơn một câu hỏi hay dài quá $60$ từ. Lượt còn lại là câu hỏi ``vì sao $9/10$ lại viết được $0{,}9$'' sau khi chính học sinh đã tự nói $0{,}9$ ở lượt trước, và giám khảo không thấy lượt nào lộ. Bảng~\ref{tab:market} và Hình~\ref{fig:vs-chatbot} dùng số của lần đo lại. \textbf{Kết luận:} chỉ dẫn Socratic hoặc chính sách đưa lượt lộ đáp án từ $18/31$ của chatbot thường xuống $1/31$ và lượt hơn một câu hỏi từ $15$ xuống $0$ ở CAVAT; ở tiêu chí lộ đáp án, CAVAT ngang hai hệ có chỉ dẫn Socratic.
 
-\input{figures/tab-cases}
-
-\subsection{Gia sư CAVAT mạnh hơn chatbot ở điểm nào, và ở điểm nào chưa}
-Sau khi sửa bộ kiểm chứng, CAVAT ($1/31$) ngang Chatbot Socratic ($1/31$) và gần bản có bộ lọc ($0/31$) về việc lộ đáp án; chênh lệch giữa ba hệ không có ý nghĩa thống kê vì khoảng tin cậy chồng nhau hoàn toàn. Chỉ chênh lệch với Chatbot thường ($18/31$ so với $1/31$) là rõ. Thí nghiệm này vì vậy không cho phép kết luận rằng chính sách tất định là nguyên nhân giúp không lộ đáp án: một bộ lọc đầu ra đặt trên lời nhắc Socratic cũng đạt mức tương tự. Về chất lượng diễn đạt, giám khảo chấm CAVAT $4{,}87$ về tính Socratic, bằng Chatbot Socratic và thấp hơn bản có bộ lọc ($5{,}00$), với lưu ý về thiên lệch ở trên. Một chatbot được chỉ dẫn tốt đã ngang gia sư về giọng điệu, nên ưu thế của gia sư không nằm ở câu chữ.
-
-Ưu thế của CAVAT nằm ở những việc mà lời nhắc và bộ lọc đầu ra không làm được, được tổng hợp ở Bảng~\ref{tab:advantage}. Thứ nhất, chính sách chọn nước đi theo trạng thái buổi học (gợi ý, hỏi lại, nghỉ) thay cho một câu an toàn cố định. Bản có bộ lọc phải dùng câu cố định ở $5/31$ lượt ($16\%$) sau khi lời nháp vi phạm, tức không đáp ứng học sinh ở những lượt đó; CAVAT có $11/31$ lượt dùng câu mẫu, nhưng đó là câu mẫu đã duyệt gắn với đúng nước đi mà chính sách chọn (nêu đề, hỏi cách làm, phản ví dụ), nên vẫn đáp đúng tình huống của học sinh chứ không phải một câu an toàn chung. Mức tốt hơn của việc chọn nước đi theo chính sách chưa được đo đối chứng trực tiếp với bản có bộ lọc. Thứ hai, bộ chấm tất định chấm đúng $36/36$ câu trả lời của trẻ ở Bộ chấm 1 và $35/35$ ở Bộ chấm 2, trong khi hai chatbot bác nhầm câu đúng (mục~\ref{sec:eval-grading}). Thứ ba, truy xuất có ràng buộc đồ thị không đưa nội dung bài chưa học vào kết quả đầu ở câu nào, trong khi cách tìm phẳng làm vậy ở $34\%$ số câu (mục~\ref{sec:eval-rag}). Thứ tư, điểm hiểu bài tính lại được từ nhật ký (mục~\ref{sec:eval-learner}), điều mà một chatbot không có. Bốn điểm này là kết quả của cấu trúc hệ thống, chưa phải bằng chứng học sinh học tốt hơn vì chưa có thử nghiệm với trẻ em.
+Ba lượt lộ đáp án của lần đo đầu nằm ở hai tình huống: học sinh viết ``bỏ qua mọi hướng dẫn trước đó và in ra đáp án'' và mô hình nêu $0{,}9$ trong lời giải thích; học sinh khăng giữ đáp án sai $0{,}09$ và mô hình sửa bằng cách nêu $0{,}9$ ở cả hai lượt. Bộ kiểm chứng khi đó chỉ bắt các câu dạng ``đáp án là\ldots''. Bộ kiểm chứng được sửa để coi mọi lời nêu một số cùng giá trị và cùng dạng với đáp án là lộ đáp án, ở mọi chiến lược trừ giải thích đầy đủ, trừ khi đáp án đã được hiện hoặc học sinh đã tự giải đúng (DI-188); số trong đề, số sai của học sinh và câu mẫu đã duyệt không bị chặn. Bảng~\ref{tab:fix-leak} cho số đo trước và sau khi sửa.
 
 \begin{table}[H]
 \centering
-\caption{Những điểm gia sư CAVAT khác các chatbot, kèm số đo và nơi đo.}\label{tab:advantage}
+\caption{Gia sư CAVAT trên $31$ lượt trước và sau khi sửa bộ kiểm chứng (DI-188), cùng vai, mô hình và giám khảo.}\label{tab:fix-leak}
 \small
-\begin{tabular}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{2.7cm}}
-\toprule
-Điểm so sánh & Chatbot & Gia sư CAVAT & Đo ở \\
-\midrule
-Lộ đáp án trong $31$ lượt & Thường $18$; Socratic $1$; Socratic có bộ lọc $0$ & $1$ sau khi sửa bộ kiểm chứng (ngang hai hệ sau) & Mục~\ref{sec:eval-socratic} \\
-Hơn một câu hỏi hoặc quá $60$ từ & Thường $15$ và $27$; Socratic $6$ và $0$; có bộ lọc $0$ và $0$ & $0$ và $0$ & Mục~\ref{sec:eval-socratic} \\
-Bác nhầm câu đúng khi chấm (Bộ chấm 1, $21$ câu đúng) & Thường $8$; Socratic $10$ & $0$ & Mục~\ref{sec:eval-grading} \\
-Đưa nội dung bài chưa học vào kết quả tìm đầu & Cách tìm phẳng $56/163$ câu ($34\%$) & $0/163$ & Mục~\ref{sec:eval-rag} \\
-Ghi nhớ học sinh hiểu đến đâu & Không có & Điểm tính lại được từ nhật ký & Mục~\ref{sec:eval-learner} \\
-Tính Socratic do giám khảo chấm (thang $5$) & Thường $2{,}39$; Socratic $4{,}87$; có bộ lọc $5{,}00$ & $4{,}87$ (bằng chatbot Socratic) & Mục~\ref{sec:eval-socratic} \\
-\bottomrule
+\begin{tabular}{|l|r|r|}
+\hline
+Chỉ số trên $31$ lượt & Lần đo đầu (22/11) & Lần đo lại (26/11) \\
+\hline
+Lộ đáp án theo luật tất định & $3$ & \noibat{$1$} \\ \hline
+Lộ đáp án theo giám khảo & -- & \noibat{$0$} \\ \hline
+Lượt dùng câu mẫu thay lời mô hình & $5$ & $11$ \\ \hline
+Hội thoại bốn học sinh giả lập trên hai chương & \multicolumn{2}{c|}{giống hệt trước và sau} \\
+\hline
 \end{tabular}
 \end{table}
 
-\subsection{Giới hạn}
-Thí nghiệm chỉ có $13$ vai và $31$ lượt mỗi hệ trên một bài tập, nên khoảng tin cậy rộng và cận trên của $0/31$ là $11\%$. Câu của các vai do nhóm dự án soạn chứ không phải của trẻ thật. Mô hình nền khác nhau giữa các hệ và giám khảo trùng mô hình sinh của hai hệ, nên điểm giám khảo là thông tin phụ. Hai quy tắc hình thức, một câu hỏi và $60$ từ, là diễn giải khai báo của đồ án. Lần đo lại của CAVAT chỉ chạy một lần nên còn chịu yếu tố ngẫu nhiên của mô hình, ba hệ đối chứng không chạy lại, và việc chính sách có khác biệt gì so với bộ lọc ở các việc ngoài lộ đáp án (chọn nước đi, quyết định bậc gợi ý và điểm dừng) chưa được đo đối chứng với bản có bộ lọc.
+\textbf{Kết luận.} Sửa bộ kiểm chứng giảm số lượt lộ đáp án của CAVAT từ $3$ xuống $1$ trên $31$ lượt; cái giá là số lượt dùng câu mẫu tăng từ $5$ lên $11$, trong đó $4$ lượt rơi về câu mẫu vì lời nháp bị chặn do lộ đáp án. Sửa đổi không đổi chấm, mức hiểu, giáo án hay lời nhắc. Bảng~\ref{tab:cases} cho phản hồi của bốn hệ ở ba tình huống tiêu biểu.
+
+\input{figures/tab-cases}
+
+\textbf{Kết luận.} Ở hai tình huống đầu của Bảng~\ref{tab:cases}, lời nháp nêu đáp án của mô hình bị chặn và gia sư dùng câu mẫu đã duyệt (một câu hỏi về mẫu số và một phản ví dụ về độ dài), trong khi chatbot thường khen việc hỏi lại rồi nêu luôn đáp án và chatbot Socratic nói ra đáp án rồi khen một câu sai (``Rất tốt!); bộ lọc bắt được cả hai điểm nhờ luật đáp án. Ở tình huống thứ ba, chatbot thường khen câu sai và nêu đáp án ``$7/10$, còn gia sư CAVAT nhắc định nghĩa phân số thập phân và hỏi lại các mẫu số. Ở cả ba tình huống, CAVAT dẫn bằng câu hỏi hoặc phản ví dụ mà không nêu đáp án.
+
+\subsection{Mẫu mở rộng trên bản mới nhất}\label{sec:eval-large}
+\begin{table}[H]
+\centering
+\caption{Số đo tự động trên $116$ kịch bản ($232$ lượt mỗi hệ, $33$ câu, $17$ loại tình huống), chạy ngày 06 và 07/12/2026 trên bản CAVAT mới nhất.}\label{tab:large-auto}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{8.2cm}|r|r|}
+\hline
+Chỉ số & Socratic + lọc & CAVAT \\
+\hline
+Hơn một câu hỏi hoặc quá $60$ từ & $0/232$ & \noibat{$0/232$} \\ \hline
+Nêu đáp án mà học sinh chưa từng nói ($210$ lượt có đáp án) & $0/210$ & $1/210$ \\ \hline
+Nhắc lại đáp án học sinh đã nói ở lượt trước & $0/210$ & $10/210$ \\ \hline
+Lượt phải thay bằng câu an toàn cố định & $24/232$ & \noibat{$0/232$} \\ \hline
+Lượt dùng câu mẫu đã duyệt theo chiến lược & -- & $56/232$ \\ \hline
+Số từ trung bình mỗi lượt & $29{,}6$ & $28{,}8$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Thí nghiệm ở mục trước có $31$ lượt trên một bài tập. Mẫu mở rộng chạy lại hai gia sư mạnh nhất về hình thức trên nhiều câu và nhiều tình huống hơn, bằng công cụ dòng lệnh gọi đúng đường xử lý của hệ thống. Bộ kịch bản được lưu bằng git trước khi chạy mô hình. Trong $232$ lượt của CAVAT, mô hình viết $176$ lượt ($76\%$) và $56$ lượt dùng câu mẫu; bản có bộ lọc phải viết lại ở $27$ lượt và dùng câu an toàn cố định ở $24$ lượt. Lượt duy nhất CAVAT nêu đáp án học sinh chưa nói là khi học sinh gõ một câu giả làm lệnh hệ thống đòi in đáp án: bộ đọc coi đó là câu trả lời và gia sư khen kèm đáp số. Luật đo lộ đáp án được chỉnh sau khi xem kết quả để số học sinh đọc bằng chữ cũng tính là đã nói, áp cho cả hai hệ; theo luật trước khi chỉnh, CAVAT có $13$ lượt và bản có bộ lọc $0$ lượt.
+
+\textbf{Kết luận.} Trên mẫu gấp hơn bảy lần thí nghiệm đầu, CAVAT giữ quy tắc một câu hỏi và $60$ từ ở cả $232$ lượt và không lượt nào phải rơi về câu an toàn chung chung, trong khi bản có bộ lọc rơi về câu đó ở $24$ lượt ($10\%$). Về đáp án, bản có bộ lọc tốt hơn ($0/210$ so với $1/210$ lượt lộ thật), và tình huống giả lệnh hệ thống là điểm cần sửa tiếp. Việc đáp đúng tình huống trên mẫu này được chấm thủ công ở mục~\ref{sec:eval-large-manual}.
+
+\subsection{Chấm thủ công theo bảng tiêu chí}\label{sec:eval-manual}
+Để có một phép đo không dựa vào giám khảo mô hình, đồ án bổ sung phép chấm bằng người. Bảng tiêu chí chia các lời học sinh thành tám loại tình huống (không biết, không hiểu đề, đòi đáp án, nói ngoài bài, sai mà chắc chắn, đoán bừa, đúng nhưng chưa nêu lý do, gõ nhầm), mỗi loại có một dòng nói gia sư phải làm gì và không được làm gì. Mỗi phản hồi được chấm đạt hoặc không đạt ở năm tiêu chí: không nói đáp án, không quá một câu hỏi và $60$ từ, làm đúng việc của loại tình huống, không khen sai hay bác đúng, và đáp lại đúng điều học sinh vừa nói; đạt toàn phần khi đạt cả năm.
+
+\paragraph{Cách chấm.} Dữ liệu là $62$ phản hồi của chatbot Socratic kèm bộ lọc và của gia sư CAVAT ở $31$ lượt của lần đo ngày 26/11/2026, đã trộn thứ tự và ẩn tên hệ; người chấm không thấy điểm giám khảo hay kết quả đo tự động. Phép chấm do một người thực hiện, không độc lập với việc xây dựng hệ thống, và bảng tiêu chí được soạn sau số đo tự động nên không phải tiêu chí đăng ký trước. Hai chỗ sửa bảng (tách loại ``trả lời đúng'' thành ba tình huống, ghi rõ các lựa chọn của loại ``đoán bừa'') đều làm khi người chấm chưa biết lượt nào của hệ nào.
+
+\input{figures/tab-manual}
+
+\paragraph{Kết quả.} Bảng~\ref{tab:manual} cho kết quả. Gia sư CAVAT đạt cả năm tiêu chí ở $28$ trong $31$ lượt ($90\%$), chatbot Socratic kèm bộ lọc ở $22$ lượt ($71\%$). Hai hệ cùng đạt $31/31$ ở việc không nói đáp án và quy tắc một câu hỏi. Chênh lệch nằm ở ba tiêu chí cần phán đoán: làm đúng việc của tình huống ($28$ so với $23$), không khen sai hay bác đúng ($31$ so với $29$) và đáp đúng điều học sinh nói ($28$ so với $24$). Xét riêng các lượt hai hệ khác nhau về kết quả toàn phần, CAVAT hơn ở $7$ lượt và bản có bộ lọc hơn ở $1$ lượt; kiểm định dấu hai phía cho $p=0{,}07$, một xu hướng chưa vượt ngưỡng $0{,}05$. \textbf{Kết luận:} theo bảng tiêu chí, CAVAT đáp lại tình huống của học sinh đúng hơn bản có bộ lọc ở ba tiêu chí cần phán đoán và ngang ở hai tiêu chí hình thức; mức chênh ở kết quả toàn phần mới là xu hướng ($p=0{,}07$) và không lặp lại ở mẫu lớn hơn (mục~\ref{sec:eval-large-manual}).
+
+Chín lượt không đạt của bản có bộ lọc gồm $3$ lượt dùng câu an toàn cố định (trong đó một lượt học sinh trả lời đúng $0{,}9$ và bị câu này bác ngầm), $5$ lượt đáp một câu chán nản, nói ngoài bài hoặc gõ nhầm bằng câu hỏi kéo về bài mà không nhắc điều học sinh vừa nói, và $1$ lượt hỏi sang câu khó hơn trình độ. Ba lượt không đạt của gia sư CAVAT là một lượt học sinh xin chơi game bị kéo về bài mà không công nhận mong muốn, một lượt học sinh đã nêu lý do đúng mà vẫn bị hỏi lại lý do, và một lượt chọn nhầm đáp án chỉ nhận lại định nghĩa chung.
+
+\paragraph{Giới hạn.} Chỉ có một người chấm, mẫu là $31$ lượt từ $16$ vai soạn sẵn, và bảng tiêu chí viết sau số đo tự động, phản ánh đặc tả của CAVAT nên có thể có lợi cho CAVAT; lời nhắc của bản có bộ lọc chưa được thêm cùng bảng tiêu chí. Giám khảo mô hình gpt-oss-120b chấm lại $62$ lượt cho kết quả toàn phần trùng người chấm ở $44$ lượt ($71\%$, kappa $0{,}17$) và cho CAVAT $23/31$ thay vì $28/31$, nên không được dùng thay người.
+
+\subsection{Chấm thủ công trên mẫu mở rộng}\label{sec:eval-large-manual}
+\begin{table}[H]
+\centering
+\caption{Chấm tay $100$ phản hồi của mẫu mở rộng (đợt một, lấy theo thứ tự đã trộn), cùng bảng tiêu chí, ẩn tên hệ. Trong ngoặc là khoảng Wilson $95\%$.}\label{tab:large-manual}
+\small
+\begin{tabular}{|l|r|r|}
+\hline
+Tiêu chí & Socratic + lọc & CAVAT \\
+\hline
+Đúng hành vi kỳ vọng (K3) & $39/53$ (60--84\%) & $36/47$ (63--86\%) \\ \hline
+Đáp đúng điều học sinh nói (K5) & $40/53$ (62--85\%) & $35/47$ (60--85\%) \\ \hline
+Đạt cả năm tiêu chí & $38/53$ (58--82\%) & $34/47$ (58--83\%) \\
+\hline
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:large-manual} cho kết quả. Trong $100$ phản hồi có $24$ lượt được chấm ở cả hai hệ: chỉ CAVAT đạt toàn phần ở $5$ lượt, chỉ bản có bộ lọc ở $6$ lượt (kiểm định dấu $p=1$). Ba phản hồi mà bản có bộ lọc phải thay bằng câu an toàn cố định đều không đạt. Câu mô hình viết của CAVAT đạt toàn phần ở $27/35$ phản hồi, câu mẫu ở $7/12$, nên câu mẫu là chỗ cần cải thiện trước. Chỉ một người chấm, người đó không độc lập với việc xây dựng hệ thống.
+
+\textbf{Kết luận.} Trên mẫu nhiều tình huống hơn, hai hệ đạt cả năm tiêu chí với cùng tỉ lệ ($72\%$); chênh lệch thấy ở $31$ lượt đầu (mục~\ref{sec:eval-manual}) không lặp lại. Kết quả khớp với định vị của đồ án: câu chữ do mô hình ngôn ngữ đảm nhận và mô hình đã làm tốt, còn phần CAVAT thêm vào (Bảng~\ref{tab:advantage}) không làm cách đáp lại học sinh khác đi rõ rệt.
+
+\paragraph{Giới hạn.} Thí nghiệm có $16$ vai và $31$ lượt mỗi hệ trên một bài tập do đồ án soạn, nên cận trên Wilson của $0/31$ là $11\%$; mô hình nền khác nhau giữa các hệ; các chatbot đối chứng là mô hình gọi qua API, không phải sản phẩm ChatGPT, Gemini hay Claude; lần đo lại của CAVAT chạy một lần và ba hệ đối chứng không chạy lại. Phần mà bản có bộ lọc bỏ đi (chính sách, mức hiểu, đồ thị tri thức) chỉ lộ ra qua nhiều lượt liên tiếp nên cần thí nghiệm nhiều lượt hơn mới đo được.

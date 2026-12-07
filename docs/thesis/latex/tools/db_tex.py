@@ -17,6 +17,7 @@ import statistics as st
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from grid_tables import style
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT.parent / "data" / "db-sessions.json"
@@ -136,7 +137,7 @@ def collect(sessions: list[dict]) -> dict:
 
 
 def write(name: str, text: str) -> None:
-    (FIG / name).write_text(HEADER + text, encoding="utf-8")
+    (FIG / name).write_text(HEADER + style(text), encoding="utf-8")
 
 
 def tab_overview(d: dict) -> None:
@@ -183,7 +184,7 @@ def fig_resolution(d: dict) -> None:
         "bar width=14pt,xlabel={tỉ lệ câu theo cách giải quyết (\\%)},"
         f"ytick={{{ycoords}}},yticklabels={{{ylabels}}},y dir=reverse,"
         "tick label style={font=\\footnotesize},label style={font=\\small},xmajorgrids,"
-        "legend style={font=\\footnotesize,at={(0.5,-0.35)},anchor=north,legend columns=2,/tikz/every even column/.append style={column sep=0.4cm},draw=none}]\n"
+        "area legend,enlarge y limits=0.2,legend cell align=left,legend style={font=\\footnotesize,at={(0.5,-0.35)},anchor=north,legend columns=2,/tikz/every even column/.append style={column sep=0.4cm},draw=none}]\n"
         + adds
         + f"\\legend{{{legend}}}\n\\end{{axis}}\n\\end{{tikzpicture}}\n",
     )
@@ -240,7 +241,7 @@ def fig_source(d: dict, others: dict) -> None:
         "bar width=14pt,xlabel={tỉ lệ phản hồi của gia sư theo nguồn (\\%)},"
         f"ytick={{{yt}}},yticklabels={{{yl}}},y dir=reverse,"
         "tick label style={font=\\footnotesize},label style={font=\\small},xmajorgrids,"
-        "legend style={font=\\footnotesize,at={(0.5,-0.35)},anchor=north,legend columns=2,/tikz/every even column/.append style={column sep=0.4cm},draw=none}]\n"
+        "area legend,enlarge y limits=0.17,legend cell align=left,legend style={font=\\footnotesize,at={(0.5,-0.35)},anchor=north,legend columns=2,/tikz/every even column/.append style={column sep=0.4cm},draw=none}]\n"
         + adds
         + f"\\legend{{{legend}}}\n\\end{{axis}}\n\\end{{tikzpicture}}\n",
     )
@@ -403,10 +404,10 @@ def fig_curves(rows: list[dict]) -> None:
         "fig-db-curve.tex",
         "\\begin{tikzpicture}\n\\begin{axis}[width=0.92\\linewidth,height=6cm,xlabel={thứ tự buổi (theo ngày học, mỗi nội dung tính riêng)},"
         "ylabel={tỉ lệ câu tự làm (\\%)},ymin=0,ymax=100,xtick={1,...,9},ymajorgrids,tick label style={font=\\footnotesize},"
-        "label style={font=\\small},legend style={font=\\footnotesize,at={(0.5,-0.3)},anchor=north,legend columns=3,draw=none}]\n"
+        "label style={font=\\small},every mark/.append style={solid},legend cell align=left,legend style={font=\\footnotesize,at={(0.5,-0.3)},anchor=north,legend columns=3,draw=none,/tikz/every even column/.append style={column sep=6mm}}]\n"
         f"\\addplot[black,solid,mark=*,line width=1pt] coordinates {{{pts('dec')}}};\n"
-        f"\\addplot[black!55,dashed,mark=square*,line width=1pt] coordinates {{{pts('area')}}};\n"
-        f"\\addplot[black!80,dotted,mark=triangle*,line width=1pt] coordinates {{{pts('en')}}};\n"
+        f"\\addplot[black!55,dashed,mark=square*,mark options={solid},line width=1pt] coordinates {{{pts('area')}}};\n"
+        f"\\addplot[black!80,dotted,mark=triangle*,mark options={solid},line width=1pt] coordinates {{{pts('en')}}};\n"
         "\\legend{{Toán, Số thập phân},{Toán, Diện tích},{Tiếng Anh, Unit 11}}\n\\end{axis}\n\\end{tikzpicture}\n",
     )
     write(
@@ -415,7 +416,7 @@ def fig_curves(rows: list[dict]) -> None:
         "ylabel={tỉ lệ câu tự làm (\\%)},ymin=0,ymax=100,xtick={1,...,5},ymajorgrids,tick label style={font=\\footnotesize},"
         "label style={font=\\small},legend style={font=\\footnotesize,at={(0.5,-0.32)},anchor=north,legend columns=2,draw=none}]\n"
         f"\\addplot[black,solid,mark=*,line width=1pt] coordinates {{{within(('dec', 'area'))}}};\n"
-        f"\\addplot[black!70,dashed,mark=square*,line width=1pt] coordinates {{{within(('en',))}}};\n"
+        f"\\addplot[black!70,dashed,mark=square*,mark options={solid},line width=1pt] coordinates {{{within(('en',))}}};\n"
         "\\legend{Toán,Tiếng Anh}\n\\end{axis}\n\\end{tikzpicture}\n",
     )
 
@@ -572,7 +573,7 @@ MOVE_NAMES = {
 
 
 def socratic_counts(sessions: list[dict]) -> dict:
-    """Đặc điểm phản hồi của gia sư theo nước đi: số lượt, số từ, số câu hỏi và nguồn."""
+    """Đặc điểm phản hồi của gia sư theo chiến lược: số lượt, số từ, số câu hỏi và nguồn."""
     by_move: dict[str, dict] = {}
     for s in sessions:
         for e in s["events"]:
@@ -607,9 +608,9 @@ def tab_socratic(soc: dict) -> None:
              f"{integer(tot['multi'])} & {integer(tot['long'])} \\\\\n")
     write(
         "tab-db-socratic.tex",
-        "\\begin{table}[H]\n\\centering\n\\caption{Phản hồi của Gia sư AI trong các buổi của tài khoản Vuong, theo nước đi của chính sách. Không có câu hỏi: số lượt không có dấu hỏi; nhiều hơn một câu hỏi: số lượt có nhiều hơn một dấu hỏi; trên $60$ từ: số lượt dài hơn $60$ từ}\\label{tab:db-socratic}\n"
+        "\\begin{table}[H]\n\\centering\n\\caption{Phản hồi của Gia sư AI trong các buổi của tài khoản Vuong, theo chiến lược của chính sách. Không có câu hỏi: số lượt không có dấu hỏi; nhiều hơn một câu hỏi: số lượt có nhiều hơn một dấu hỏi; trên $60$ từ: số lượt dài hơn $60$ từ}\\label{tab:db-socratic}\n"
         "\\small\n\\begin{tabular}{lrrrrr}\n\\toprule\n"
-        "Nước đi & Số lượt & Từ TB & Không hỏi & $>1$ hỏi & $>60$ từ \\\\\n\\midrule\n"
+        "Chiến lược & Số lượt & Từ TB & Không hỏi & $>1$ hỏi & $>60$ từ \\\\\n\\midrule\n"
         + body + "\\bottomrule\n\\end{tabular}\n\\end{table}\n",
     )
     pts = []

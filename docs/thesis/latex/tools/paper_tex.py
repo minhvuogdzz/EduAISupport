@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from grid_tables import style
 
 ROOT = Path(__file__).resolve().parent.parent
 PAPER = ROOT.parents[1] / "paper" / "data"
@@ -41,7 +42,7 @@ def num(x: float, nd: int = 2) -> str:
 
 
 def write(name: str, text: str) -> None:
-    (FIG / name).write_text(HEADER + text, encoding="utf-8")
+    (FIG / name).write_text(HEADER + style(text), encoding="utf-8")
 
 
 def metrics(rows: list[dict]) -> dict:
@@ -89,7 +90,7 @@ def main() -> None:
         "\\begin{tikzpicture}\n\\begin{axis}[ybar,width=0.96\\linewidth,height=6.4cm,bar width=6pt,ymin=0,ymax=112,ytick={0,20,40,60,80,100},ymajorgrids,"
         "ylabel={Hit@3 (\\%)},xtick={1,...,5},xticklabels={" + xl + "},enlarge x limits=0.12,"
         "tick label style={font=\\footnotesize},label style={font=\\small},"
-        "legend style={font=\\footnotesize,at={(0.5,-0.2)},anchor=north,legend columns=2,/tikz/every even column/.append style={column sep=0.5cm},draw=none}]\n"
+        "area legend,legend cell align=left,legend style={font=\\footnotesize,at={(0.5,-0.2)},anchor=north,legend columns=3,/tikz/every even column/.append style={column sep=0.5cm},draw=none}]\n"
         + adds + f"\\legend{{{legend}}}\n\\end{{axis}}\n\\end{{tikzpicture}}\n",
     )
 

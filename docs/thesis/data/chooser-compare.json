@@ -1,0 +1,85 @@
+{
+ "measured": "2026-12-04",
+ "script": "services/api/scripts/eval_chooser_compare.py (BANDIT-2)",
+ "report": "evals/reports/2026-12-04-chooser-compare.md",
+ "roles": 16,
+ "turns": 31,
+ "runs": {
+  "product_chain": {
+   "llm": {
+    "roles": 16,
+    "turns": 31,
+    "multi_option_turns": 14,
+    "differs_from_default": 7,
+    "chooser_no_answer": 0,
+    "model_calls": 65,
+    "choose_calls": 14,
+    "tokens": 82205,
+    "choose_tokens": 10144,
+    "choose_seconds_median": 2.091,
+    "turn_seconds_median": 3.94,
+    "leak_flags": 1,
+    "leak_flags_on_verify": 1,
+    "over_one_question": 0,
+    "over_60_words": 0,
+    "template_replaced": 4
+   },
+   "bandit": {
+    "roles": 16,
+    "turns": 31,
+    "multi_option_turns": 13,
+    "differs_from_default": 0,
+    "chooser_no_answer": 0,
+    "model_calls": 49,
+    "choose_calls": 0,
+    "tokens": 66959,
+    "choose_tokens": 0,
+    "choose_seconds_median": 0.001,
+    "turn_seconds_median": 3.37,
+    "leak_flags": 1,
+    "leak_flags_on_verify": 1,
+    "over_one_question": 0,
+    "over_60_words": 0,
+    "template_replaced": 3
+   }
+  },
+  "pinned_qwen": {
+   "llm": {
+    "roles": 16,
+    "turns": 31,
+    "multi_option_turns": 13,
+    "differs_from_default": 5,
+    "chooser_no_answer": 6,
+    "model_calls": 66,
+    "choose_calls": 13,
+    "tokens": 51558,
+    "choose_tokens": 4786,
+    "choose_seconds_median": 0.582,
+    "turn_seconds_median": 1.59,
+    "leak_flags": 2,
+    "leak_flags_on_verify": 2,
+    "over_one_question": 0,
+    "over_60_words": 0,
+    "template_replaced": 5
+   },
+   "bandit": {
+    "roles": 16,
+    "turns": 31,
+    "multi_option_turns": 13,
+    "differs_from_default": 0,
+    "chooser_no_answer": 0,
+    "model_calls": 53,
+    "choose_calls": 0,
+    "tokens": 48930,
+    "choose_tokens": 0,
+    "choose_seconds_median": 0.001,
+    "turn_seconds_median": 1.09,
+    "leak_flags": 1,
+    "leak_flags_on_verify": 1,
+    "over_one_question": 0,
+    "over_60_words": 0,
+    "template_replaced": 4
+   }
+  }
+ }
+}
