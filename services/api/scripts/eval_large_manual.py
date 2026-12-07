@@ -486,7 +486,7 @@ def run_scenarios(
                         return 2
                     time.sleep(wait)
                     if make_router is not None:
-                        # the router rests a model it saw refuse for longer than we wait: a new one forgets that
+                        # the router rests a refused model longer than we wait: a new one forgets
                         watched = Watching(make_router())
     print("xong bộ kịch bản đã chọn", flush=True)
     return 0
