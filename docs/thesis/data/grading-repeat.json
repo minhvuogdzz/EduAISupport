@@ -1,0 +1,18 @@
+{
+ "cases": 36,
+ "runs": 3,
+ "model": "openai/gpt-oss-120b",
+ "temp_1.0": {
+  "answers_with_changing_verdict": 4,
+  "correct_per_run": [
+   33,
+   32,
+   32
+  ],
+  "right_answers_rejected_at_least_once": 5
+ },
+ "cavat": {
+  "correct": 36,
+  "runs_identical": true
+ }
+}
