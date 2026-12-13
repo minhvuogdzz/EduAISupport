@@ -1,0 +1,26 @@
+% Sinh bởi tools/chooser_tex.py từ docs/thesis/data/chooser-compare.json; không sửa tay.
+\begin{table}[H]
+\centering
+\caption{Hai bộ chọn chiến lược trên cùng $16$ vai học sinh theo kịch bản ($31$ lượt mỗi bộ), đo ngày 04/12/2026. Lần 1 dùng chuỗi nhiều mô hình; lần 2 chỉ dùng một mô hình Qwen. Token chỉ tính các lời gọi có trả lời.}
+\label{tab:chooser}
+\small
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedleft\arraybackslash}p{1.85cm}|>{\raggedleft\arraybackslash}p{1.85cm}|>{\raggedleft\arraybackslash}p{1.85cm}|>{\raggedleft\arraybackslash}p{1.85cm}|}
+\hline
+Chỉ số & \multicolumn{2}{c|}{Lần 1: nhiều mô hình} & \multicolumn{2}{c|}{Lần 2: chỉ Qwen} \\ \hline
+ & Mô hình chọn & Bandit & Mô hình chọn & Bandit \\
+\hline
+Lượt có từ hai chiến lược trở lên & $14$ & $13$ & $13$ & $13$ \\ \hline
+Chọn khác chiến lược mặc định & $7$ & $0$ & $5$ & $0$ \\ \hline
+Bộ chọn không trả lời & $0$ & $0$ & $6$ & $0$ \\ \hline
+Lần gọi mô hình & $65$ & $49$ & $66$ & $53$ \\ \hline
+\quad trong đó để chọn chiến lược & $14$ & \noibat{$0$} & $13$ & \noibat{$0$} \\ \hline
+Tổng token & $82\,205$ & $66\,959$ & $51\,558$ & $48\,930$ \\ \hline
+\quad trong đó để chọn chiến lược & $10\,144$ & \noibat{$0$} & $4\,786$ & \noibat{$0$} \\ \hline
+Thời gian chọn, trung vị (giây) & $2{,}09$ & $0{,}001$ & $0{,}58$ & $0{,}001$ \\ \hline
+Thời gian mỗi lượt, trung vị (giây) & $3{,}9$ & $3{,}4$ & $1{,}6$ & $1{,}1$ \\ \hline
+Lượt lộ đáp án theo luật & $1$ & $1$ & $2$ & $1$ \\ \hline
+Lượt hơn một câu hỏi hoặc quá $60$ từ & $0$ & $0$ & $0$ & $0$ \\ \hline
+Lượt dùng câu mẫu & $4$ & $3$ & $5$ & $4$ \\
+\hline
+\end{tabularx}
+\end{table}
