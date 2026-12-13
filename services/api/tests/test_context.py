@@ -67,7 +67,8 @@ def test_a_question_on_a_word_of_the_last_hint_asks_about_it():
 def test_the_model_proposes_a_reading_and_its_answer_is_graded_by_the_checker():
     router = ScriptedRouter({"label": "ANSWER", "focus": "", "answer": "7/10"})
     t = tutor(LiveReader(ModelReader(router)))
-    turn = t.on_student("con nghĩ là cái có mẫu mười ạ")
+    # not "cái có mẫu mười ạ": since LAPSE-2 (DI-192) a rule reads that, with no model (test_lapse2.py)
+    turn = t.on_student("con nghĩ là cái nhỏ hơn một ạ")
     read = next(e for e in turn.events if e.type == EventType.MESSAGE_READ)
     assert read.payload["label"] == "ANSWER" and read.payload["source"] == "LLM"
     submitted = next(e for e in turn.events if e.type == EventType.ANSWER_SUBMITTED)

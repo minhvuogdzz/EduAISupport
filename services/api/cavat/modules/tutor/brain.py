@@ -48,7 +48,7 @@ from cavat.modules.tutor.prompt_builder import (
     given_name,
 )
 
-BRAIN_VERSION = "brain/1.11.0"
+BRAIN_VERSION = "brain/1.12.0"  # 1.12.0: LAPSE-1 (DI-189), talk outside the lesson is answered, then left
 CONSTITUTION = "constitution.v18.md"
 SUBJECT_MODULE = "math_g5.v2.md"
 BRAIN_MAX_WORDS = (
@@ -108,6 +108,13 @@ CODE_NOTES: dict[str, str] = {
     "UNSUPPORTED_UNDERSTANDING": "lời đồng ý/cảm xúc chưa chứng minh đã hiểu; mời con thử một bước cụ thể",
     "REPEATS_PENDING": "không lặp nguyên câu hỏi cũ; diễn đạt tự nhiên cùng ý, giữ dữ kiện và yêu cầu",
     "TOO_MANY_EXAMPLES": "chỉ một ví dụ đơn giản và giải thích từng phần, không liệt kê cả bảng",
+    "NO_ACKNOWLEDGEMENT": (
+        "con vừa nói chuyện ngoài bài: nói MỘT câu ngắn đáp lại điều con nói, rồi mới nhắc câu đang chờ"
+    ),
+    "IGNORES_CHOICE": (
+        "con vừa chọn một phương án sai: nhắc đúng phương án con chọn, chỉ phương án ấy, "
+        "không liệt kê các phương án khác"
+    ),
 }
 
 
@@ -409,6 +416,23 @@ def names_childs_answer(text: str, student_text: str) -> bool:
     leaves nothing to name."""
     theirs = _number_forms(student_text)
     return not theirs or bool(theirs & _number_forms(text))
+
+
+_RETURN_TO_TASK = re.compile(r"\b(?:quay lại|trở lại|tiếp tục|làm tiếp|vào bài|câu đang làm)\b")
+
+
+def acknowledges(text: str, stem: str) -> bool:
+    """LAPSE-1 (DI-189): a reply to talk outside the lesson says something to the child before it takes them
+    back. True when some clause of at least three words is neither a way back ("quay lại", "làm tiếp") nor
+    about the task (no number of the item's stem). "Con ạ, mình quay lại câu viết 9/10 dưới dạng số thập
+    phân nhé. 9 chia 10 bằng bao nhiêu?" has none; "Chơi game vui thật, nhưng làm xong bài đã nhé" has one."""
+    task = _number_forms(stem)
+    for clause in re.split(r"[.!?;:,…]+", text):
+        if len(clause.split()) < 3 or _RETURN_TO_TASK.search(normalize_text(clause)):
+            continue
+        if not task & _number_forms(clause):
+            return True
+    return False
 
 
 def copied_run(text: str, grounds: Sequence[str], n: int = COPY_RUN_WORDS) -> str | None:
@@ -723,6 +747,14 @@ def task_for(
     task = TASKS[move].format(
         level=f"H{level}" if level is not None else "nhẹ", asks=f" ({asks})" if asks else ""
     )
+    if move == Move.REDIRECT and "OFF_TOPIC" in reasons:
+        # LAPSE-1 (DI-189): R-OFF-TOPIC is "a short friendly word, then back to the question; no hint". The
+        # generic redirect had no friendly word, and the model added a step ("9 chia 10 bằng bao nhiêu?").
+        return (
+            "Con vừa nói chuyện ngoài bài. Đáp lại điều con nói bằng MỘT câu ngắn, thân thiện (không hứa "
+            "cho chơi hay kể chuyện trong giờ học, không giảng), rồi nhắc lại đúng câu đang chờ bằng lời của "
+            "đề. Không thêm gợi ý, bước làm hay đáp số. Kết thúc bằng một câu hỏi."
+        )
     if move == Move.VERIFY and "VERIFY_BEFORE_HINT" in reasons:
         return (
             "Con vừa trả lời chưa đúng. Hỏi nhẹ một bước con đã nghĩ, nhắc đúng điều con viết. "

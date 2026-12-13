@@ -77,6 +77,7 @@ from cavat.modules.tutor.contracts import (
     RenderContext,
     StudentSnapshot,
 )
+from cavat.modules.tutor.dialogue import CURRENT_DIALOGUE_VERSION
 from cavat.modules.tutor.item_loop import (
     CHOICE_HINT,
     CHOICE_RETRY,
@@ -631,7 +632,7 @@ class TeachingLoop:
                 text=text,
                 seconds=seconds,
                 modality=modality,
-                dialogue_version=3,
+                dialogue_version=CURRENT_DIALOGUE_VERSION,
             )
             return self._item_input(now, self._record(now, EventType.STUDENT_MESSAGE, message), text, seconds)
         assert self._node is not None

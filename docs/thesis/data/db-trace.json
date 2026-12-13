@@ -1,0 +1,12 @@
+{
+ "node": "STP-T11",
+ "session_no": 1,
+ "prior": 0.8969,
+ "evidence": 10,
+ "items": 4,
+ "m_projection": 86.9,
+ "m_by_hand": 86.9,
+ "level": 4,
+ "state": "APPLIED",
+ "confidence": 18.2
+}

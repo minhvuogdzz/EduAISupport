@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT.parents[2] / "services" / "api"))
 
 from cavat.modules.assessment.projector import project_chapter  # noqa: E402
 from cavat.modules.session.chapter_service import build_chapter, chapter_for  # noqa: E402
+from grid_tables import style
 
 FIG = ROOT / "figures"
 DATA = ROOT.parent / "data" / "db-learner.json"
@@ -67,7 +68,7 @@ def chapter_of(s: dict, plans: dict):
 
 
 def write(name: str, text: str) -> None:
-    (FIG / name).write_text(HEADER + text, encoding="utf-8")
+    (FIG / name).write_text(HEADER + style(text), encoding="utf-8")
 
 
 def num(x: float | None, nd: int = 1) -> str:
@@ -152,7 +153,7 @@ def tables(r: dict) -> None:
         "\\begin{tabular}{lrrr}\n\\toprule\n" + head + "\n\\midrule\n" + body + "\\bottomrule\n\\end{tabular}\n\\end{table}\n",
     )
     series = []
-    styles = ["black,solid,mark=*", "black!55,dashed,mark=square*", "black!80,dotted,mark=triangle*"]
+    styles = ["black,solid,mark=*", "black!55,dashed,mark=square*,mark options={solid}", "black!80,dotted,mark=triangle*,mark options={solid}"]
     for k, style in zip(keys, styles):
         pts = " ".join(f"({i},{s['mean_m']:.1f})" for i, s in enumerate(r[k]["steps"], 1) if s["mean_m"] is not None)
         series.append(f"\\addplot[{style},line width=1pt] coordinates {{{pts}}};\n")
@@ -161,7 +162,7 @@ def tables(r: dict) -> None:
         "fig-db-mastery.tex",
         "\\begin{tikzpicture}\n\\begin{axis}[width=0.92\\linewidth,height=6cm,xlabel={số buổi đã gấp vào phép chiếu},"
         "ylabel={điểm hiểu bài $M$ trung bình},ymin=60,ymax=100,xtick={1,...,6},ymajorgrids,tick label style={font=\\footnotesize},"
-        "label style={font=\\small},legend style={font=\\footnotesize,at={(0.5,-0.3)},anchor=north,legend columns=3,draw=none}]\n"
+        "label style={font=\\small},every mark/.append style={solid},legend cell align=left,legend style={font=\\footnotesize,at={(0.5,-0.3)},anchor=north,legend columns=3,draw=none,/tikz/every even column/.append style={column sep=6mm}}]\n"
         + "".join(series) + f"\\legend{{{legend}}}\n\\end{{axis}}\n\\end{{tikzpicture}}\n",
     )
     bars = []

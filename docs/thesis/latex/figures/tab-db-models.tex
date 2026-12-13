@@ -2,27 +2,27 @@
 \begin{table}[H]
 \centering
 \caption{Các mô hình ngôn ngữ được gọi: số lần gọi và số token trung bình mỗi lần}\label{tab:db-models}
-\begin{tabular}{lrrr}
-\toprule
+\begin{tabular}{|l|r|r|r|}
+\hline
 Mô hình & Số lần gọi & Token vào & Token ra \\
-\midrule
-\texttt{openai/gpt-oss-120b} & $337$ & $1723$ & $143$ \\
-\texttt{qwen/qwen3.8-27b} & $219$ & $1403$ & $68$ \\
-\texttt{openai/gpt-oss-20b} & $155$ & $1753$ & $133$ \\
+\hline
+\texttt{openai/gpt-oss-120b} & $337$ & $1723$ & $143$ \\ \hline
+\texttt{qwen/qwen3.8-27b} & $219$ & $1403$ & $68$ \\ \hline
+\texttt{openai/gpt-oss-20b} & $155$ & $1753$ & $133$ \\ \hline
 \texttt{gemini-2.5-flash} & $24$ & $1321$ & $80$ \\
-\bottomrule
+\hline
 \end{tabular}
 \end{table}
 \begin{table}[H]
 \centering
 \caption{Lý do chuyển sang mô hình kế tiếp}\label{tab:db-fallback}
-\begin{tabular}{lrr}
-\toprule
+\begin{tabular}{|l|r|r|}
+\hline
 Lý do & Số lần & Tỉ lệ \\
-\midrule
-hết hạn mức & $1\,141$ & $71{,}1$\% \\
-mô hình không phản hồi & $447$ & $27{,}9$\% \\
+\hline
+hết hạn mức & $1\,141$ & $71{,}1$\% \\ \hline
+mô hình không phản hồi & $447$ & $27{,}9$\% \\ \hline
 kết quả không hợp lệ & $16$ & $1{,}0$\% \\
-\bottomrule
+\hline
 \end{tabular}
 \end{table}
