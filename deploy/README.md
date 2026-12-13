@@ -2,6 +2,8 @@
 
 CAVAT chạy bằng Docker Compose: `app` phục vụ web và API cùng cổng, `mongo` lưu database, `voice` chạy VieNeu-TTS trên CPU; Mongo và voice chỉ ở mạng nội bộ. Groq Whisper xử lý nhận dạng giọng nói. Các volume giữ dữ liệu qua các lần cập nhật.
 
+Dựng lại từ git, các service, biến môi trường và cách nạp database: xem [Phụ lục Docker Compose](PHU-LUC-DOCKER-COMPOSE.md).
+
 ## Triển khai lần đầu
 
 Cần Docker Engine, Compose v2 và Internet để tải image/model và gọi các API đã cấu hình. Chủ dự án chuyển **riêng** gói đầy đủ `cavat-handoff-latest.tar.gz` qua kênh an toàn. Giải nén vào **thư mục mới** trên server: gói đã có mã nguồn đúng commit, Dockerfile, Compose, `.env` điền sẵn và `db-dump/`. Không cần cài Node, Python, Mongo hoặc VieNeu trên host. `.env` chứa khóa API, mật khẩu Mongo, khóa ký token và mật khẩu quản trị; không đưa lên GitHub. `RELEASE.json` ghi SHA mã nguồn và hai lệnh vận hành.
