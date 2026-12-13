@@ -5,6 +5,10 @@ BEFORE any code of ENG-5b changed (``WRITE_GOLDEN=1``); it is never written agai
 scripted student runs the decimals chapter end to end (right answers, a wrong one, a hint, a question outside
 the lesson, a spoken answer, a theory reply that is not understood), and every state view the web reads and
 every stored event are compared, ids, clocks and timings replaced by stable placeholders.
+
+LAPSE-1 (DI-190, 06/12/2026) is the one edit of the golden since: new inputs are recorded with
+``dialogue_version`` 4 instead of 3 (118 values, in ``ledger`` and ``stored``), so that a session stored at 3
+is replayed with the reading it had. Nothing else of the golden changed: the whole chapter run is the same.
 """
 
 from __future__ import annotations

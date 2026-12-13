@@ -219,6 +219,21 @@ def singles_out_choice(text: str, item: Item) -> bool:
     return any(_states_choice(s, item.answer) for s in _sentences(normalize_text(text)))
 
 
+_SPOKEN_FRACTION = re.compile(r"(\d+)\s+phần\s+(\d+)")
+
+
+def addresses_choice(text: str, item: Item, chosen: ChoiceOption) -> bool:
+    """LAPSE-1 (DI-191): a hint after a wrong choice names the option the child picked, and only it. A reply
+    that lists them all ("xem mẫu số của 3/7, 7/10, 10/3") says nothing to the child who picked 10/3."""
+    if not isinstance(item.answer, ChoiceAnswer):
+        return True
+    said = _SPOKEN_FRACTION.sub(r"\1/\2", normalize_text(text))  # "10 phần 3" is 10/3
+    others = (o for o in item.answer.options if o.id != chosen.id)
+    return any(_mentions(said, n) for n in _option_names(chosen)) and not any(
+        _mentions(said, n) for o in others for n in _option_names(o)
+    )
+
+
 def _sayable_texts(item: Item, pkg: LessonPackage) -> list[str]:
     """Approved words the tutor says before the full explanation: the stem, hints below H7, the lesson's
     generic hints and counter-examples. Not the explanation, the worked solution or the verify prompt, which
