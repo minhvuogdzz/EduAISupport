@@ -15,7 +15,26 @@ Các công trình gần đây dùng mô hình ngôn ngữ để hội thoại li
 Các cách làm này có chung đặc điểm: mô hình ngôn ngữ vẫn là nơi quyết định, còn ràng buộc sư phạm chỉ là lời khuyên trong ngữ cảnh hoặc trọng số đã tinh chỉnh. Khi lời khuyên bị bỏ qua, chẳng hạn trẻ khăng khăng một đáp án sai hoặc nhờ làm hộ, không cơ chế nào bảo đảm hành vi đúng. Từ đó có ba khoảng trống. Về kiểm soát, chưa có cơ chế tách quyết định sư phạm khỏi quá trình sinh ngôn ngữ nên khó chứng minh bất biến như không lộ đáp án. Về nền tảng nội dung, kiến thức của gia sư là kiến thức chung của mô hình, không bám tài liệu giáo viên và không biết ranh giới giữa bài đang học với bài sắp học. Về đánh giá, mức hiểu bài thường suy ra từ phản hồi do mô hình tạo nên khó tái lập và khó kiểm toán.
 
 \section{Vấn đề nghiên cứu, mục tiêu và phạm vi}
-Vấn đề nghiên cứu là làm thế nào xây dựng một gia sư Toán tiếng Việt dùng mô hình ngôn ngữ lớn nhưng vẫn bảo đảm các hành vi sư phạm bất biến: không lộ đáp án khi đang kiểm tra, chấm đúng theo chuẩn viết số Việt Nam, không dạy trước nội dung bài sau và ghi mức hiểu bài theo cách tái lập được, trong giới hạn dịch vụ miễn phí và dạy từ tài liệu của chính giáo viên. Mục tiêu của đồ án là thiết kế, hiện thực và đánh giá một kiến trúc dựng hệ thống học tập trước và giao cho mô hình ngôn ngữ một vai trò hẹp bên trong, cụ thể hóa thành năm quyết định. Một chính sách tất định (cùng đầu vào luôn cho cùng kết quả, không có yếu tố ngẫu nhiên) và có phiên bản chọn từng nước đi sư phạm; mô hình chỉ chuyển nước đi thành lời và lời đó phải qua bộ kiểm chứng. Một bộ chấm tất định quyết định đúng sai, và đáp án câu kiểm tra không nằm trong ngữ cảnh gửi cho mô hình. Mức hiểu bài là kết quả của một phép tính tất định (gọi là phép chiếu) trên sổ sự kiện, tức nhật ký chỉ được ghi thêm, không bị sửa, nên có thể tính lại bất cứ lúc nào. Kiến thức của gia sư là tài liệu của giáo viên, được đọc, kiểm đáp án và dựng thành đồ thị tri thức để truy xuất có ràng buộc. Một bộ chọn contextual bandit chọn nước đi trong tập nước đi mà chính sách cho phép mà không đổi các bất biến trên. Hình~\ref{fig:two-designs} đối chiếu cách này với cách để mô hình tự quyết định mọi việc.
+
+\begin{table}[H]
+\centering
+\caption{Phân vai giữa mô hình ngôn ngữ lớn và CAVAT. Hàng đầu là việc đồ án giao cho mô hình; bốn hàng sau là phần CAVAT thêm vào, kèm số đo ở Chương~\ref{chap:eval}.}
+\label{tab:positioning}
+\small
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{3.1cm}|X|>{\raggedright\arraybackslash}p{3.7cm}|}
+\hline
+Việc của gia sư & Chỉ dùng mô hình ngôn ngữ lớn & CAVAT & Số đo \\
+\hline
+Trò chuyện, giải thích, động viên & Đã làm rất tốt & Dùng chính mô hình đó, thay được bằng mô hình khác & Ngang chatbot Socratic có bộ lọc ($72\%$ và $72\%$) \\ \hline
+Chấm đúng sai & Kết luận có thể đổi giữa các lần hỏi & Bộ chấm tất định theo chuẩn viết số Việt Nam & Đúng $71/71$; đổi kết luận $0/36$ (mô hình: $4/36$) \\ \hline
+Dạy đúng tiến độ & Không biết bài nào học sinh chưa học & Truy xuất có ràng buộc theo đồ thị tri thức & Bài chưa học ở kết quả đầu: $0/163$ (tìm phẳng: $56/163$) \\ \hline
+Giữ kín đáp án & Dựa vào lời nhắc & Đáp án không vào lời nhắc; bộ kiểm chứng chặn đầu ra & Không có đáp án trong $709$ lời nhắc đã quét \\ \hline
+Biết học sinh hiểu đến đâu & Không giữ bằng chứng theo từng bài & Sổ sự kiện chỉ ghi thêm và phép chiếu mức hiểu & Lệch $\le 0{,}05$ điểm; truy ngược được về sự kiện \\
+\hline
+\end{tabularx}
+\end{table}
+
+Các mô hình ngôn ngữ lớn hiện nay như ChatGPT, Gemini hay Claude đã trò chuyện, giải thích và phản hồi người dùng rất tốt, và các nhà cung cấp đã có chế độ học riêng~\cite{studymode,guidedlearning}. Đồ án vì vậy \textbf{không đặt mục tiêu làm CAVAT trả lời hay hơn các mô hình đó}. Việc cần giải quyết là những điều một gia sư cho trẻ phải làm đúng ở mọi lượt mà một mô hình, dù tốt, không tự bảo đảm được (Bảng~\ref{tab:positioning}). Bốn việc này do thành phần tất định đảm nhận nên không phụ thuộc mô hình nào đang viết câu: khi có mô hình tốt hơn, hệ thống đưa nó vào chuỗi mô hình để câu chữ tốt hơn mà bốn thuộc tính giữ nguyên.
 
 \begin{figure}[H]
 \centering
@@ -24,30 +43,32 @@ Vấn đề nghiên cứu là làm thế nào xây dựng một gia sư Toán ti
 \label{fig:two-designs}
 \end{figure}
 
+Vấn đề nghiên cứu là làm thế nào xây dựng một gia sư Toán tiếng Việt dùng mô hình ngôn ngữ lớn nhưng vẫn bảo đảm các hành vi sư phạm bất biến: không lộ đáp án khi đang kiểm tra, chấm đúng theo chuẩn viết số Việt Nam, không dạy trước nội dung bài sau và ghi mức hiểu bài theo cách tái lập được, trong giới hạn dịch vụ miễn phí và dạy từ tài liệu của chính giáo viên. Mục tiêu của đồ án là thiết kế, hiện thực và đánh giá một kiến trúc trong đó hệ thống học tập giữ quyền quyết định và mô hình ngôn ngữ làm việc trong giới hạn được đặt, cụ thể hóa thành năm quyết định. Một chính sách tất định (cùng đầu vào luôn cho cùng kết quả, không có yếu tố ngẫu nhiên) và có phiên bản đưa ra các chiến lược sư phạm được phép ở mỗi lượt; mô hình chọn trong số đó khi có nhiều hơn một, rồi diễn đạt thành lời, và lời đó phải qua bộ kiểm chứng. Một bộ chấm tất định quyết định đúng sai, và đáp án câu kiểm tra không nằm trong ngữ cảnh gửi cho mô hình. Mức hiểu bài là kết quả của một phép tính tất định (gọi là phép chiếu) trên sổ sự kiện, tức nhật ký chỉ được ghi thêm, không bị sửa, nên có thể tính lại bất cứ lúc nào. Kiến thức của gia sư là tài liệu của giáo viên, được đọc, kiểm đáp án và dựng thành đồ thị tri thức để truy xuất có ràng buộc. Một bộ chọn contextual bandit được xây dựng để thay mô hình ở bước chọn chiến lược mà không đổi các bất biến trên. Hình~\ref{fig:two-designs} đối chiếu cách này với cách để mô hình tự quyết định mọi việc.
+
 Đối tượng chính là học sinh lớp 5; giáo viên duyệt nội dung và xem bằng chứng học tập, phụ huynh xem tiến bộ của con. Nội dung khóa ở hai chương Toán lớp 5, ``Số thập phân'' và ``Diện tích hình tam giác, hình thang'', với 19 tiết dựng từ 18 tệp tài liệu giáo viên (77 trang). Học sinh nhập văn bản hoặc nói với gia sư; nhận dạng tiếng nói dùng Whisper trên Groq và giọng gia sư dùng VieNeu-TTS chạy cục bộ. Hệ thống chỉ gọi mô hình ngôn ngữ qua một cổng AI và không dùng khung RAG hay tác tử có sẵn: truy xuất, đồ thị tri thức, chấm điểm và chính sách dạy đều tự xây dựng. Đồ án không nghiên cứu hiệu quả học tập dài hạn trên học sinh thật và không xét vấn đề pháp lý về dữ liệu trẻ em.
 
 \section{Câu hỏi nghiên cứu và phương pháp}
-Đồ án đặt năm câu hỏi nghiên cứu, nêu ở Bảng~\ref{tab:rq} cùng chỉ số chính và nơi trả lời. Phương pháp theo hướng nghiên cứu thiết kế: đề xuất kiến trúc, hiện thực thành hệ thống chạy được rồi đánh giá bằng thực nghiệm. Chỉ số nào đo được bằng luật thì đo bằng luật, còn mô hình chỉ làm giám khảo cho chất lượng ngôn ngữ và khác họ với mô hình gia sư. Mỗi bộ câu dùng để chỉnh tham số có bộ giữ riêng viết sau, và các tập đánh giá được đóng băng bằng thẻ git trước khi sửa mã mà chúng đo. Ngưỡng hay công thức không có trong khung đánh giá gốc được đánh dấu là diễn giải khai báo (DI) và chờ giáo viên duyệt. Hệ thống được đánh giá chủ yếu bằng học sinh mô phỏng, các vai khó dựng sẵn, bộ câu hỏi do người phát triển soạn và các buổi thử nghiệm bằng tài khoản Vuong, vì mục tiêu của giai đoạn này là kiểm chứng kiến trúc chứ chưa đo kết quả học tập của trẻ.
-
 \begin{table}[H]
 \centering
 \caption{Các câu hỏi nghiên cứu, chỉ số chính và nơi trả lời.}
 \label{tab:rq}
 \small
-\begin{tabularx}{\linewidth}{@{}p{1.1cm}>{\raggedright\arraybackslash}p{5.3cm}XX@{}}
-\toprule
+\begin{tabularx}{\linewidth}{|p{1.1cm}|>{\raggedright\arraybackslash}p{5.3cm}|X|X|}
+\hline
 Mã & Câu hỏi & Chỉ số chính & Nơi trả lời \\
-\midrule
-RQ1 & Đánh giá một hệ thống như vậy bằng phương pháp và theo chiều nào? & Bộ đo tất định; giám khảo khác họ mô hình; bộ giữ riêng đóng băng & Mục~\ref{sec:eval-method} \\
-RQ2 & Truy xuất có ràng buộc theo đồ thị đạt mức nào so với truy xuất phẳng? & Hit@3, MRR, số đoạn bài sau lọt vào kết quả đầu & Mục~\ref{sec:eval-rag} \\
-RQ3 & Gia sư hỗ trợ học sinh hơn chatbot thông thường ở điểm nào? & Số lượt lộ đáp án, câu hỏi mỗi lượt, độ dài; độ đúng của bộ chấm & Mục~\ref{sec:eval-socratic}, \ref{sec:eval-grading} \\
-RQ4 & Cách ước lượng mức hiểu sát khung đánh giá đến đâu? & Số mục khung đã hiện thực; độ lệch công thức; độ nhạy & Mục~\ref{sec:eval-learner} \\
-RQ5 & Bộ chọn nước đi học được nhanh đến đâu và nhật ký có đủ để đánh giá chính sách khác không? & Hối tiếc tích lũy; sai lệch ước lượng IPS & Mục~\ref{sec:eval-bandit} \\
-\bottomrule
+\hline
+RQ1 & Đánh giá một hệ thống như vậy bằng phương pháp và theo chiều nào? & Bộ đo tất định; giám khảo khác họ mô hình; bộ giữ riêng đóng băng & Mục~\ref{sec:eval-method} \\ \hline
+RQ2 & Truy xuất có ràng buộc theo đồ thị đạt mức nào so với truy xuất phẳng? & Hit@3, MRR, số đoạn bài sau lọt vào kết quả đầu & Mục~\ref{sec:eval-rag} \\ \hline
+RQ3 & Gia sư hỗ trợ học sinh hơn chatbot thông thường ở điểm nào? & Số lượt lộ đáp án, câu hỏi mỗi lượt, độ dài; độ đúng của bộ chấm & Mục~\ref{sec:eval-socratic}, \ref{sec:eval-grading} \\ \hline
+RQ4 & Cách ước lượng mức hiểu sát khung đánh giá đến đâu? & Số mục khung đã hiện thực; độ lệch công thức; độ nhạy & Mục~\ref{sec:eval-learner} \\ \hline
+RQ5 & Bộ chọn chiến lược học được nhanh đến đâu và nhật ký có đủ để đánh giá chính sách khác không? & Hối tiếc tích lũy; sai lệch ước lượng IPS & Mục~\ref{sec:eval-bandit} \\
+\hline
 \end{tabularx}
 \end{table}
 
+Đồ án đặt năm câu hỏi nghiên cứu, nêu ở Bảng~\ref{tab:rq} cùng chỉ số chính và nơi trả lời. Phương pháp theo hướng nghiên cứu thiết kế: đề xuất kiến trúc, hiện thực thành hệ thống chạy được rồi đánh giá bằng thực nghiệm. Chỉ số nào đo được bằng luật thì đo bằng luật, còn mô hình chỉ làm giám khảo cho chất lượng ngôn ngữ và khác họ với mô hình gia sư. Mỗi bộ câu dùng để chỉnh tham số có bộ giữ riêng viết sau, và các tập đánh giá được đóng băng bằng thẻ git trước khi sửa mã mà chúng đo. Ngưỡng hay công thức không có trong khung đánh giá gốc được đánh dấu là diễn giải khai báo (DI) và chờ giáo viên duyệt. Hệ thống được đánh giá chủ yếu bằng học sinh mô phỏng, các vai khó dựng sẵn, bộ câu hỏi soạn riêng cho đồ án và các buổi thử nghiệm bằng tài khoản Vuong, vì mục tiêu của giai đoạn này là kiểm chứng kiến trúc chứ chưa đo kết quả học tập của trẻ.
+
 \section{Đóng góp và bố cục}
-Đồ án có năm đóng góp. Thứ nhất, kiến trúc tách quyết định sư phạm khỏi mô hình ngôn ngữ với sáu bất biến thiết kế, mỗi bất biến gắn với thành phần bảo đảm và phép kiểm chứng riêng (Bảng~\ref{tab:invariants}). Thứ hai, phương pháp truy xuất lai có ràng buộc theo đồ thị tri thức, giữ độ chính xác ngang truy xuất phẳng và loại kiến thức bài sau khỏi kết quả đầu. Thứ ba, mô hình người học tất định, có phiên bản, phát lại được từ sổ sự kiện, cùng bộ chấm theo chuẩn viết số Việt Nam. Thứ tư, quy trình đưa tài liệu giáo viên thành phương án dạy: đọc từng trang, kiểm đáp án, dựng đồ thị tri thức, soạn phần còn thiếu và chỉ dạy bản đã được giáo viên duyệt. Thứ năm, bộ chọn nước đi bằng LinUCB trên tập nước đi do chính sách cho phép, có trạng thái tính lại được và ghi xác suất từng lượt chọn để đánh giá ngoài chính sách. Đồ án để lại một hệ thống chạy được dưới tên Monkey Edu với giao diện cho học sinh, phụ huynh và giáo viên, tương tác bằng giọng nói và gói triển khai Docker.
+Đồ án có năm đóng góp. Thứ nhất, kiến trúc giữ quyền quyết định sư phạm ở hệ thống thay vì ở mô hình ngôn ngữ, với sáu bất biến thiết kế, mỗi bất biến gắn với thành phần bảo đảm và phép kiểm chứng riêng (Bảng~\ref{tab:invariants}). Thứ hai, phương pháp truy xuất lai có ràng buộc theo đồ thị tri thức, giữ Hit@3 ngang truy xuất phẳng ($0{,}95$ so với $0{,}90$ ở Bộ 2) và loại kiến thức bài sau khỏi kết quả đầu ($0/163$ câu, so với $56/163$ của cách tìm phẳng). Thứ ba, mô hình người học tất định, có phiên bản, phát lại được từ sổ sự kiện, cùng bộ chấm theo chuẩn viết số Việt Nam, chấm đúng $71/71$ câu trả lời điển hình của trẻ. Thứ tư, quy trình đưa tài liệu giáo viên thành phương án dạy: đọc từng trang, kiểm đáp án, dựng đồ thị tri thức, soạn phần còn thiếu và chỉ dạy bản đã được giáo viên duyệt. Thứ năm, bộ chọn chiến lược bằng LinUCB trên tập chiến lược do chính sách cho phép, có trạng thái tính lại được và ghi xác suất từng lượt chọn để đánh giá ngoài chính sách; hối tiếc tích lũy giảm từ $878{,}9$ xuống $93{,}5$ trên môi trường mô phỏng. Đồ án để lại một hệ thống chạy được dưới tên Monkey Edu với giao diện cho học sinh, phụ huynh và giáo viên, tương tác bằng giọng nói và gói triển khai Docker.
 
 Đồ án gồm bốn chương và một mục Kết luận. Chương~\ref{chap:theory} trình bày cơ sở lý thuyết. Chương~\ref{chap:design} phân tích yêu cầu, nêu các bất biến và mô tả kiến trúc cùng thiết kế từng thành phần. Chương~\ref{chap:eval} trình bày phương pháp đánh giá và kết quả trên dữ liệu thử nghiệm thực tế và các bộ câu hỏi đã đóng băng. Mục Kết luận tổng kết kết quả, hạn chế và hướng phát triển.

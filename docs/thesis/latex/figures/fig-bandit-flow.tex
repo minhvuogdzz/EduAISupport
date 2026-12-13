@@ -4,25 +4,27 @@
   det/.style={proc,fill=gray!12},
   llm/.style={proc,fill=gray!35,dashed},
   io/.style={draw,fill=white,align=center,minimum height=13mm,text width=24mm,inner sep=1pt,trapezium,trapezium left angle=72,trapezium right angle=108,trapezium stretches=true},
-  dec/.style={draw,diamond,aspect=2,fill=white,align=center,inner sep=0pt,text width=21mm,minimum height=14mm},
+  dec/.style={draw,diamond,aspect=2,fill=white,align=center,inner sep=0pt,text width=18mm,minimum height=15mm},
   arr/.style={-{Stealth[length=2mm,width=1.6mm]},line width=0.6pt},
-  lab/.style={font=\scriptsize\itshape,fill=white,inner sep=1pt}]
+  lab/.style={font=\footnotesize\itshape,inner sep=2.5pt}]
 
-\tikzset{proc/.append style={text width=25mm},io/.append style={text width=22mm},dec/.append style={text width=22mm}}
+\tikzset{proc/.append style={text width=27mm},io/.append style={text width=22mm},dec/.append style={text width=19mm}}
 \node[term] (st) at (0,0) {Bắt đầu lượt};
-\node[io] (m) at (3.3,0) {Thực đơn nước đi do chính sách cho};
-\node[proc] (sc) at (6.9,0) {\textbf{Bandit} tính điểm từng nước theo ngữ cảnh $x$};
-\node[dec] (d) at (10.4,0) {Thăm dò (xác suất $\varepsilon$)?};
-\node[proc] (rn) at (10.4,2.6) {Chọn ngẫu nhiên một nước};
-\node[proc] (vf) at (13.9,0) {Lấy nước điểm cao nhất, chính sách kiểm lại};
-\node[proc] (pl) at (13.9,-3.2) {Chơi nước, ghi \rid{MOVE\_CHOSEN}};
-\node[io] (an) at (10.4,-3.2) {Học sinh trả lời, bộ chấm cho đúng--sai};
-\node[proc] (rw) at (6.9,-3.2) {Ghi \rid{BANDIT\_REWARD}};
-\node[proc,fill=gray!12] (up) at (3.3,-3.2) {Cập nhật \rid{bandit\_arms}};
-\node[term] (en) at (0,-3.2) {Kết thúc lượt};
+\node[io] (m) at (4.2,0) {Danh sách chiến lược do chính sách cho};
+\node[proc] (sc) at (8.9,0) {\textbf{Bandit} tính điểm từng chiến lược theo ngữ cảnh $x$};
+\node[dec] (d) at (8.9,-2.7) {Thăm dò (xác suất $\varepsilon$)?};
+\node[proc] (rn) at (4.2,-2.7) {Chọn ngẫu nhiên một chiến lược};
+\node[proc] (vf) at (13.6,-2.7) {Lấy chiến lược điểm cao nhất};
+\node[proc] (ck) at (8.9,-5.0) {Chính sách kiểm lại chiến lược đã chọn};
+\node[proc] (pl) at (8.9,-7.0) {Thực hiện, ghi \rid{MOVE\_CHOSEN}};
+\node[io] (an) at (13.6,-7.0) {Học sinh trả lời, bộ chấm cho đúng--sai};
+\node[proc] (rw) at (13.6,-9.2) {Ghi sự kiện\\\rid{BANDIT\_REWARD}};
+\node[proc,fill=gray!12] (up) at (8.9,-9.2) {Cập nhật \rid{bandit\_arms}};
+\node[term] (en) at (4.2,-9.2) {Kết thúc lượt};
 \draw[arr] (st) -- (m); \draw[arr] (m) -- (sc); \draw[arr] (sc) -- (d);
-\draw[arr] (d) -- node[lab,right]{có} (rn);
-\draw[arr] (rn.east) -| (vf.north);
+\draw[arr] (d) -- node[lab,above]{có} (rn);
 \draw[arr] (d) -- node[lab,above]{không} (vf);
-\draw[arr] (vf) -- (pl); \draw[arr] (pl) -- (an); \draw[arr] (an) -- (rw); \draw[arr] (rw) -- (up); \draw[arr] (up) -- (en);
+\draw[arr] (rn.south) |- (ck.west);
+\draw[arr] (vf.south) |- (ck.east);
+\draw[arr] (ck) -- (pl); \draw[arr] (pl) -- (an); \draw[arr] (an) -- (rw); \draw[arr] (rw) -- (up); \draw[arr] (up) -- (en);
 \end{tikzpicture}

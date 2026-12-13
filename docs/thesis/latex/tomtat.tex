@@ -1,0 +1,111 @@
+% Bản tóm tắt đồ án (tệp riêng). Dựng: latexmk -xelatex tomtat.tex
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}
+\setmainfont{lmroman12-regular.otf}[BoldFont=lmroman12-bold.otf,ItalicFont=lmroman12-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage[vietnamese=nohyphenation]{hyphsubst}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath}
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{titlesec}
+\usepackage{enumerate}
+\usepackage{etoolbox}
+\input{info}
+\linespread{1.15}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0.63cm}
+\usepackage{indentfirst}
+\titleformat{\section}{\normalfont\fontsize{13.5}{17}\selectfont\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0.9em}{0.35em}
+\setlength{\leftmargini}{1.2cm}
+\AtBeginEnvironment{itemize}{\setlength{\parskip}{0.1em}}
+\emergencystretch=1.5em
+
+\begin{document}
+
+\begin{center}
+{\bfseries ĐẠI HỌC QUỐC GIA HÀ NỘI\\ TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}
+
+\vspace{1.1em}
+{\fontsize{14}{18}\selectfont\bfseries TÓM TẮT ĐỒ ÁN TỐT NGHIỆP}
+
+\vspace{0.6em}
+{\fontsize{14}{19}\selectfont\bfseries \tendetai\par}
+\end{center}
+
+\vspace{0.8em}
+\noindent\textbf{Sinh viên:} \tensinhvien{} -- 22022156\\
+\textbf{Giảng viên hướng dẫn:} \gvhd{}\\
+\textbf{Giảng viên đồng hướng dẫn:} \gvdhd{}
+
+\vspace{0.5em}
+\noindent\textbf{Tóm tắt:} Đồ án thiết kế, hiện thực và đánh giá CAVAT, một gia sư Toán lớp 5 tiếng Việt dùng mô hình ngôn ngữ lớn, mở rộng sang một đơn vị bài Tiếng Anh. Hệ thống học tập quyết định phạm vi được dạy, tập chiến lược được phép, việc chấm đúng sai và mức hiểu bài bằng các thành phần tất định; mô hình ngôn ngữ đọc ngữ cảnh, chọn trong các chiến lược được phép và diễn đạt phản hồi, và mỗi phản hồi đều qua bộ kiểm chứng. Kiến thức được lấy từ tài liệu của giáo viên, dựng thành đồ thị tri thức và truy xuất lai có ràng buộc theo đồ thị. Kết quả đánh giá trên các bộ câu hỏi đóng băng, các vai học sinh theo kịch bản và nhật ký thử nghiệm cho thấy kiến trúc giữ được bốn thuộc tính: chấm đúng sai tất định, không đưa bài chưa học vào kết quả, đáp án không nằm trong lời nhắc và điểm hiểu bài truy ngược được; chưa có trẻ em tham gia.
+
+\noindent\textbf{Từ khóa:} gia sư thông minh, phương pháp Socratic, truy xuất tăng cường sinh, đồ thị tri thức, truy vết tri thức, bandit ngữ cảnh.
+
+\vspace{0.4em}
+\noindent\rule{\linewidth}{0.4pt}
+
+\section{I. Tổng quan nghiên cứu}
+Mô hình ngôn ngữ lớn giúp xây dựng một gia sư biết trò chuyện trong thời gian ngắn và với chi phí thấp. Các mô hình này cũng mang theo rủi ro sư phạm: đưa ngay đáp án, chấm sai câu trả lời của học sinh, dạy trước nội dung chưa học và không xác định được học sinh đang ở đâu trong chương trình. Một lời nhắc hệ thống viết kỹ làm giảm các rủi ro này nhưng không bảo đảm được chúng, và hành vi của hệ thống khó kiểm tra lại.
+
+Các mô hình như ChatGPT, Gemini hay Claude đã trò chuyện và phản hồi người dùng rất tốt, nên đồ án không đặt mục tiêu trả lời hay hơn chúng. Đồ án đặt vấn đề xây dựng một gia sư dùng mô hình ngôn ngữ mà vẫn giữ được các hành vi sư phạm bất biến, là những điều mô hình không tự bảo đảm. Hướng giải quyết là xây dựng hệ thống học tập trước rồi đặt mô hình vào trong: các quyết định cần ổn định và kiểm tra lại được thuộc về hệ thống, còn mô hình làm việc trong giới hạn được đặt.
+
+\section{II. Đối tượng và phạm vi nghiên cứu}
+\noindent\textbf{Đối tượng nghiên cứu:}
+\begin{itemize}
+\item Kiến trúc gia sư thông minh kết hợp mô hình ngôn ngữ lớn với chính sách dạy tất định.
+\item Truy xuất lai theo đồ thị tri thức, chấm câu trả lời tất định và mô hình người học dạng phép chiếu từ sổ sự kiện.
+\item Bộ chọn chiến lược dạy bằng mô hình ngôn ngữ và bằng contextual bandit.
+\end{itemize}
+\noindent\textbf{Phạm vi nghiên cứu:}
+\begin{itemize}
+\item Nội dung: hai chương Toán lớp 5 (Số thập phân; Diện tích hình tam giác, hình thang) và Unit~11 \emph{Family time} của Tiếng Anh lớp 5.
+\item Hệ thống: ứng dụng web cho học sinh, phụ huynh và giáo viên, tương tác bằng chữ hoặc giọng nói, sử dụng các dịch vụ mô hình miễn phí.
+\item Đánh giá: cách hệ thống hoạt động, đo trên bộ câu hỏi, vai học sinh theo kịch bản, môi trường mô phỏng và tài khoản học sinh thử nghiệm; chưa có trẻ em tham gia.
+\end{itemize}
+
+\section{III. Phương pháp nghiên cứu}
+Đồ án theo hướng nghiên cứu thiết kế: đề xuất kiến trúc, hiện thực thành hệ thống chạy được rồi đánh giá bằng thực nghiệm. Chỉ số đo được bằng luật thì đo bằng luật, còn mô hình ngôn ngữ chỉ làm giám khảo cho chất lượng diễn đạt. Các bộ đánh giá được đóng băng trước khi sửa phần hệ thống mà chúng đo, và hệ thống được so với chatbot thông thường trong cùng tình huống. Công thức hay ngưỡng không có trong khung đánh giá gốc được ghi rõ là diễn giải khai báo.
+
+\section{IV. Nội dung nghiên cứu}
+\begin{itemize}
+\item \textbf{Tổ chức nội dung:} đưa giáo án, bài giảng, bài tập và đề kiểm tra của giáo viên thành gói giáo án có cấu trúc, đồ thị tri thức và chỉ mục truy xuất.
+\item \textbf{Chính sách dạy Socratic:} thiết kế vòng dạy sáu bước trên đồ thị tri thức và thang gợi ý tám bậc; chính sách tất định có phiên bản đưa ra các chiến lược được phép ở mỗi lượt.
+\item \textbf{Chấm và mô hình người học:} xây dựng bộ chấm tất định theo chuẩn viết số của Việt Nam; tính mức hiểu bài bằng phép chiếu phát lại được từ sổ sự kiện chỉ ghi thêm.
+\item \textbf{Truy xuất và diễn đạt:} kết hợp từ khóa với vector có ràng buộc theo đồ thị; kiểm chứng mọi phản hồi về đáp án, số câu hỏi, độ dài và nguồn trước khi gửi đến học sinh.
+\item \textbf{Chọn chiến lược:} dùng mô hình ngôn ngữ làm bộ chọn mặc định; xây dựng thêm bộ chọn LinUCB làm phương án thay thế.
+\item \textbf{Sản phẩm:} hiện thực hệ thống Monkey Edu với giao diện web, tương tác giọng nói và gói triển khai bằng Docker.
+\end{itemize}
+
+\section{V. Kết quả thực thi và đánh giá}
+Hệ thống đã chạy được trên cả hai chương Toán và đơn vị bài Tiếng Anh. Quy trình đưa tài liệu vào hệ thống dựng được từ $18$ tài liệu một đồ thị tri thức $19$ bài và ngân hàng $389$ câu. Các kết quả chính gồm:
+\begin{itemize}
+\item \textbf{Chấm đúng sai tất định:} bộ chấm đúng $36/36$ và $35/35$ câu trả lời điển hình của trẻ, trong khi hai chatbot chỉ đúng $28$ và $26$ trên $36$ câu ở bộ đầu vì bác nhầm các câu đúng. Chấm lại ba lần, một mô hình ngôn ngữ đổi kết luận ở $4/36$ câu, bộ chấm không đổi câu nào.
+\item \textbf{Không đưa bài chưa học vào kết quả:} MRR đạt $0{,}954$ và $0{,}935$ trên hai bộ câu hỏi độc lập, so với $0{,}460$ và $0{,}343$ của truy xuất lai thuần; kết quả đầu không có đoạn của bài chưa học ở câu nào trong $163$ câu, so với $56/163$ ($34\%$) của cách tìm phẳng.
+\item \textbf{Đáp án không nằm trong lời nhắc và bị chặn ở đầu ra:} không có đáp án nào trong $709$ lời nhắc trên $46$ câu (quét ngoại tuyến); trong $31$ lượt hội thoại, chatbot thông thường lộ đáp án ở $18$ lượt, CAVAT ở $1$ lượt theo luật và $0$ lượt theo giám khảo sau khi sửa bộ kiểm chứng, ngang chatbot có lời nhắc Socratic ($1$ và $0$ lượt).
+\item \textbf{Điểm hiểu bài tính lại và truy ngược được:} phép chiếu lệch không quá $0{,}05$ điểm so với công thức viết độc lập trên $1\,000$ chuỗi ngẫu nhiên; một điểm $M=86{,}9$ truy ngược được về $10$ điều ghi nhận, khớp phép tính tay; phát lại nhật ký tài khoản Vuong đưa cả ba chương qua mọi bài ($11$, $8$ và $6$ bài).
+\item \textbf{Cách đáp lại học sinh:} phần do mô hình ngôn ngữ đảm nhận; chấm tay $100$ phản hồi, CAVAT và chatbot Socratic kèm bộ lọc cùng đạt cả năm tiêu chí ở $72\%$ ($34/47$ và $38/53$, một người chấm).
+\item \textbf{Thử nghiệm thực tế:} trên tài khoản học sinh thử nghiệm Vuong, tỉ lệ câu tự làm đúng là $58{,}4\%$ ở chương Số thập phân, $64{,}3\%$ ở chương Diện tích và $76{,}9\%$ ở Unit~11.
+\item \textbf{Bộ chọn chiến lược:} bandit giảm hối tiếc tích lũy từ $878{,}9$ của chiến lược mặc định xuống $93{,}5$ trong môi trường mô phỏng.
+\end{itemize}
+
+\noindent\textbf{Hạn chế:}
+Chi phí suy luận và hạn mức token của các dịch vụ mô hình làm gia sư phải dùng câu mẫu ở những phiên tương tác dày và thu hẹp quy mô thực nghiệm. Đồ án chưa có khảo sát dài hạn trên học sinh thật, chưa đo khả năng ghi nhớ sau các mốc trì hoãn, và danh mục lỗi quan niệm cùng kho bài Tiếng Anh mới bao phủ các chuyên đề đại diện.
+
+\noindent\textbf{Hướng phát triển:}
+\begin{itemize}
+\item \textbf{Tác nhân hội thoại thời gian thực:} xử lý giọng nói độ trễ thấp và cho phép ngắt lời tự nhiên, hỗ trợ cả luyện giao tiếp và phát âm ở môn Tiếng Anh.
+\item \textbf{Tối ưu chi phí:} kết hợp mô hình nhỏ tinh chỉnh chạy cục bộ và bộ nhớ đệm ngữ nghĩa, chỉ dùng mô hình lớn cho các lượt suy luận phức tạp.
+\item \textbf{Thử nghiệm thực địa:} thử nghiệm có kiểm soát trên học sinh thật để hiệu chỉnh các ngưỡng mức hiểu và nâng bộ chọn chiến lược lên học tăng cường.
+\end{itemize}
+
+\section{Kết luận tổng quan}
+Đồ án đã xây dựng được một gia sư trong đó hệ thống học tập giữ quyền quyết định và mô hình ngôn ngữ làm việc trong giới hạn được đặt. Giá trị của đồ án không nằm ở câu trả lời hay hơn các mô hình ngôn ngữ mà ở bốn thuộc tính kiểm chứng được mà lời nhắc không tự bảo đảm, mỗi thuộc tính có số đo: bộ chấm đúng $71/71$ câu trả lời điển hình của trẻ, kết quả truy xuất đầu không có đoạn của bài chưa học ở câu nào trong $163$ câu, không có đáp án trong $709$ lời nhắc đã quét, và điểm hiểu bài truy ngược được về từng sự kiện từ sổ sự kiện. Tác dụng của hệ thống đối với việc học của trẻ là nội dung của giai đoạn thử nghiệm thực địa tiếp theo.
+
+\section{Phụ lục: Công trình khoa học liên quan đến đồ án}
+\begin{enumerate}[{[}1{]}]
+\item Dương Minh Vương, Đỗ Ngọc Minh và Nguyễn Quốc Bảo, ``Tách quyết định sư phạm khỏi mô hình ngôn ngữ: Gia sư Toán Socratic với truy xuất lai theo đồ thị tri thức'', trong \emph{Hội nghị Quốc gia lần thứ XXIX về Điện tử, Truyền thông và Công nghệ Thông tin (REV-ECIT 2026)}, 2026.
+\item Dương Minh Vương, Đỗ Ngọc Minh và Nguyễn Quốc Bảo, ``Decoupling pedagogical decisions from the language model: A Socratic grade-5 mathematics tutor with graph-constrained hybrid retrieval and a replayable learner model'', gửi tới \emph{The 7th International Conference on Intelligent Systems and Networks (ICISN 2027)}, đang phản biện, 2026.
+\end{enumerate}
+
+\end{document}
