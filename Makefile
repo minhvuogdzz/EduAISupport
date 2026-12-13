@@ -7,7 +7,7 @@ PORT ?= $(API_PORT)
 BIND_HOST ?= 127.0.0.1
 VOICE_PORT ?= 8010
 
-.PHONY: setup test lint fmt api api-memory run run-memory web-build doctor tunnel backup db-pack storage-pack smoke demo demo-memory accounts library-import item-bank teaching-plan figures draft-teaching eval-items trial review-export teach teach-en db-ping db-indexes ai-ping web web-live web-install web-check eval-hard eval-rag eval-rag-published eval-grounded voice-setup voice misconception-coverage eval-baselines paper paper-data paper-compact paper-rev eval-chooser model-usage compare-models
+.PHONY: setup test lint fmt api api-memory run run-memory web-build doctor tunnel backup db-pack storage-pack smoke demo demo-memory accounts library-import item-bank teaching-plan figures draft-teaching eval-items trial review-export teach teach-en db-ping db-indexes ai-ping web web-live web-install web-check eval-hard eval-rag eval-rag-published eval-grounded voice-setup voice misconception-coverage eval-baselines paper paper-data paper-compact paper-rev eval-chooser eval-chooser-compare model-usage compare-models
 
 setup: ## Create the venv (Python 3.11+) and install dependencies
 	@test -d services/api/.venv || python3.11 -m venv services/api/.venv
@@ -116,6 +116,9 @@ eval-baselines: ## CAVAT against a market chatbot (Gemini) and a prompted LLM (Q
 
 eval-bandit: ## BANDIT-1: offline evaluation of the contextual bandit on the simulated environment (docs/thesis/data/bandit-eval.json)
 	cd services/api && .venv/bin/python scripts/eval_bandit.py
+
+eval-chooser-compare: ## BANDIT-2: the model's chooser against the bandit on the hard students (free-tier quota; ARGS="--judge")
+	cd services/api && .venv/bin/python scripts/eval_chooser_compare.py $(ARGS)
 
 eval-chooser: ## How Qwen picks among the moves the policy allows, on many turns (AUTO-3; reads the database, writes none; uses the Groq quota)
 	cd services/api/scripts && ../.venv/bin/python eval_chooser.py
