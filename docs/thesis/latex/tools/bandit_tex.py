@@ -5,6 +5,7 @@ Chạy: python3 docs/thesis/latex/tools/bandit_tex.py  (make eval-bandit tạo t
 
 import json
 from pathlib import Path
+from grid_tables import style
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT.parent / "data" / "bandit-eval.json"
@@ -12,7 +13,7 @@ report = json.loads(DATA.read_text(encoding="utf-8"))
 policies = report["policies"]
 
 NAMES = {
-    "policy": "Nước mặc định của chính sách",
+    "policy": "Chiến lược mặc định của chính sách",
     "random": "Ngẫu nhiên",
     "least-help": "Giúp ít nhất",
     "bandit": "Bandit ($\\varepsilon=0{,}1$)",
@@ -39,12 +40,13 @@ table = (
     "\\caption{Kết quả trên môi trường mô phỏng, $3\\,000$ lượt, $30$ hạt giống, trung bình $\\pm$ khoảng tin cậy "
     "$95\\%$. Hai cột cuối tính trên một phần tư số lượt cuối.}\n"
     "\\label{tab:bandit-results}\n\\small\n"
-    "\\begin{tabularx}{\\linewidth}{@{}Xrrr@{}}\n\\toprule\n"
-    "Chính sách & Hối tiếc tích lũy (thấp là tốt) & Chọn đúng nước tốt nhất & Phần thưởng \\\\\n\\midrule\n"
+    "\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}X>{\\raggedleft\\arraybackslash}p{2.5cm}"
+    ">{\\raggedleft\\arraybackslash}p{2.9cm}>{\\raggedleft\\arraybackslash}p{3.0cm}@{}}\n\\toprule\n"
+    "Chính sách & Hối tiếc tích lũy (thấp là tốt) & Chọn đúng chiến lược tốt nhất & Phần thưởng \\\\\n\\midrule\n"
     + "\n".join(rows)
     + "\n\\bottomrule\n\\end{tabularx}\n\\end{table}\n"
 )
-(ROOT / "figures" / "tab-bandit.tex").write_text(table, encoding="utf-8")
+(ROOT / "figures" / "tab-bandit.tex").write_text(style(table), encoding="utf-8")
 
 styles = {
     "policy": "black,dotted,line width=0.9pt",
@@ -54,7 +56,7 @@ styles = {
     "bandit-greedy": "black!45,solid,line width=0.9pt",
 }
 legend = {
-    "policy": "Nước mặc định của chính sách",
+    "policy": "Chiến lược mặc định của chính sách",
     "random": "Ngẫu nhiên",
     "least-help": "Giúp ít nhất",
     "bandit": "Bandit ($\\varepsilon=0{,}1$)",
@@ -63,9 +65,9 @@ legend = {
 lines = [
     "% Sinh bởi tools/bandit_tex.py từ docs/thesis/data/bandit-eval.json; không sửa tay.",
     "\\begin{tikzpicture}",
-    "\\begin{axis}[width=0.92\\linewidth,height=6.4cm,xlabel={số lượt đã chơi},"
+    "\\begin{axis}[width=0.92\\linewidth,height=6.4cm,xlabel={số lượt đã thực hiện},"
     "ylabel={hối tiếc trung bình mỗi lượt},xmin=0,xmax=3000,ymin=0,ymajorgrids,xtick={0,1000,2000,3000},",
-    "  legend style={font=\\footnotesize,at={(0.5,-0.32)},anchor=north,legend columns=3,draw=none},",
+    "  legend cell align=left,legend style={font=\\footnotesize,at={(0.5,-0.32)},anchor=north,legend columns=3,draw=none,/tikz/every even column/.append style={column sep=6mm}},",
     "  tick label style={font=\\footnotesize},label style={font=\\small},axis lines=left]",
 ]
 for key in styles:

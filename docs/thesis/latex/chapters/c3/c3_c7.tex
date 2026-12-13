@@ -8,24 +8,24 @@ Lỗi quan niệm được nhận ra từ một danh mục mười bốn họ lu
 \subsection{Bằng chứng và sổ sự kiện}
 Mức hiểu bài là một phép chiếu: hàm thuần túy từ sổ sự kiện đến trạng thái của mọi bài, cùng sổ luôn cho cùng kết quả và mô hình không bao giờ ghi điểm. Công thức, trọng số và ngưỡng lấy từ khung đánh giá Toán của dự án; chỗ khung không nêu được khai báo là DI. Mỗi bài có bảy chiều: đúng ($C$), lập luận ($R$), vận dụng ($A$), chuyển giao ($T$), độc lập ($I$), ghi nhớ ($S$) và chẩn đoán lỗi ($D$). Một bằng chứng là bộ ba gồm chiều, điểm $s\in[0,1]$ và trọng số $w\ge0$. Chiều mà một câu cung cấp bằng chứng suy từ mức nhận thức: mức A và B cho $C$, mức C cho $R$, mức D cho $A$, mức E hoặc câu chuyển giao cho $T$, câu chẩn đoán cho $D$. Chiều ghi nhớ $S$ chỉ đến từ bài kiểm tra trì hoãn sau nhiều ngày nên phiên bản hiện tại để trống.
 
-Bảng~\ref{tab:evidence} cho các loại bằng chứng chính. Một câu giải được mà không cần gợi ý có trọng số lớn; câu giải được sau giải thích đầy đủ vẫn mang trọng số nhỏ vì học sinh đã làm được điều gì đó, nhưng không bao giờ được tính là thành công của bài. Câu sai do cách viết hay tính toán vẫn mang điểm một phần vì học sinh hiểu phương pháp. Nhãn do mô hình đề xuất (lỗi quan niệm, lời giải thích) chỉ là bằng chứng có trọng số và đi qua bộ kiểm trước khi tính, nên mô hình người học vẫn tất định và tái lập dù lời của mô hình đổi giữa các lần chạy.
-
 \begin{table}[H]
 \centering
 \caption{Bằng chứng mà các sự kiện sinh ra. $\delta$: độ khó; $\iota_h$: trọng số độc lập của bậc gợi ý cao nhất; $\sigma=0{,}5$ cho câu cùng làm, nếu không $1$; $g=0{,}5$ nếu câu bị coi là đoán, nếu không $1$.}\label{tab:evidence}
 \small
-\begin{tabular}{>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}}
-\toprule
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{4.4cm}|}
+\hline
 Sự kiện & Chiều & Điểm $s$ & Trọng số $w$ \\
-\midrule
-Câu được giải & Chiều của câu & $1$ & $(0{,}5+\delta)\max(\iota_h,0{,}3)\,\sigma g$ \\
- & $I$ & $\iota_h$ & $\sigma$ \\
-Câu chưa giải được & Chiều của câu & $0{,}5$ (tính), $0{,}7$ (cách viết) hoặc $0$ & $(1{,}5-\delta)\sigma$ \\
-Lời giải thích ``vì sao'' & $R$ & Chất lượng $q\in\{0{,}2;0{,}6;1\}$ & $0{,}5$; bỏ khi $q\le0{,}2$ \\
+\hline
+Câu được giải & Chiều của câu & $1$ & $(0{,}5+\delta)\max(\iota_h,0{,}3)\,\sigma g$ \\ \hline
+ & $I$ & $\iota_h$ & $\sigma$ \\ \hline
+Câu chưa giải được & Chiều của câu & $0{,}5$ (tính), $0{,}7$ (cách viết) hoặc $0$ & $(1{,}5-\delta)\sigma$ \\ \hline
+Lời giải thích ``vì sao'' & $R$ & Chất lượng $q\in\{0{,}2;0{,}6;1\}$ & $0{,}5$; bỏ khi $q\le0{,}2$ \\ \hline
 Bài kể lại ý chính & $R$ & Tỉ lệ ý chính tìm thấy & $1$; $0{,}3$ nếu nhãn mô hình tin cậy dưới $0{,}6$ \\
-\bottomrule
+\hline
 \end{tabular}
 \end{table}
+
+Bảng~\ref{tab:evidence} cho các loại bằng chứng chính. Một câu giải được mà không cần gợi ý có trọng số lớn; câu giải được sau giải thích đầy đủ vẫn mang trọng số nhỏ vì học sinh đã làm được điều gì đó, nhưng không bao giờ được tính là thành công của bài. Câu sai do cách viết hay tính toán vẫn mang điểm một phần vì học sinh hiểu phương pháp. Nhãn do mô hình đề xuất (lỗi quan niệm, lời giải thích) chỉ là bằng chứng có trọng số và đi qua bộ kiểm trước khi tính, nên mô hình người học vẫn tất định và tái lập dù lời của mô hình đổi giữa các lần chạy.
 
 \subsection{Cập nhật Beta, mức hiểu và quy tắc qua bài}
 Với mỗi bài $v$ và chiều $d$, hệ thống giữ một phân phối Beta và cập nhật theo công thức~\eqref{eq:beta}. Giá trị khởi đầu có khối lượng tiên nghiệm $2$ và điểm khởi đầu bằng trung bình mức thành thạo của các bài tiên quyết đã có điểm, hoặc $0{,}5$ nếu chưa có, vì học sinh nắm tốt bài tiên quyết thường bắt đầu bài sau ở mức cao hơn. Kỳ vọng của chiều là $\mu_{v,d}=\alpha_{v,d}/(\alpha_{v,d}+\beta_{v,d})$ và $n_{v,d}$ là tổng trọng số bằng chứng. Điểm hiểu bài lấy các chiều đã có đủ bằng chứng $\mathcal{A}_v=\{d:n_{v,d}\ge1\}$ và chuẩn hóa lại trọng số khung:

@@ -6,25 +6,25 @@
   io/.style={draw,fill=white,align=center,minimum height=13mm,text width=24mm,inner sep=1pt,trapezium,trapezium left angle=72,trapezium right angle=108,trapezium stretches=true},
   dec/.style={draw,diamond,aspect=2,fill=white,align=center,inner sep=0pt,text width=21mm,minimum height=14mm},
   arr/.style={-{Stealth[length=2mm,width=1.6mm]},line width=0.6pt},
-  lab/.style={font=\scriptsize\itshape,fill=white,inner sep=1pt}]
+  lab/.style={font=\footnotesize\itshape,inner sep=2.5pt}]
 
-\tikzset{proc/.append style={text width=26mm,minimum height=12mm}}
+\tikzset{proc/.append style={text width=20mm,minimum height=18mm},det/.append style={text width=20mm,minimum height=18mm},llm/.append style={text width=20mm,minimum height=18mm},term/.append style={minimum width=18mm}}
 \node[font=\small\itshape,anchor=west] at (-1.2,1.5) {(a) Mô hình giữ mọi quyết định};
 \node[term] (a1) at (0,0) {Học sinh};
-\node[llm,text width=60mm,minimum height=14mm] (a2) at (6.4,0) {\textbf{Mô hình ngôn ngữ}\\\scriptsize chọn câu hỏi, chấm đáp án, chọn mức gợi ý, tạo phản hồi};
-\node[term] (a3) at (12.8,0) {Học sinh};
+\node[llm,text width=60mm,minimum height=14mm] (a2) at (6.7,0) {\textbf{Mô hình ngôn ngữ}\\\scriptsize chọn câu hỏi, chấm đáp án, chọn mức gợi ý, tạo phản hồi};
+\node[term] (a3) at (13.4,0) {Học sinh};
 \draw[arr] (a1) -- node[lab,above]{phản hồi} (a2);
 \draw[arr] (a2) -- node[lab,above]{câu trả lời} (a3);
-\node[font=\small\itshape,anchor=west] at (-1.2,-2.2) {(b) Hệ thống quyết định, mô hình chỉ tạo phản hồi};
+\node[font=\small\itshape,anchor=west] at (-1.2,-2.2) {(b) Hệ thống đặt giới hạn, mô hình làm việc trong giới hạn};
 \node[term] (b1) at (0,-4.2) {Học sinh};
-\node[det] (b2) at (3.3,-4.2) {\textbf{Bộ điều phối}\\\scriptsize đọc ý định};
-\node[det] (b3) at (6.6,-4.2) {\textbf{Chính sách}\\\scriptsize chọn nước đi};
-\node[llm] (b4) at (9.9,-4.2) {\textbf{Mô hình ngôn ngữ}\\\scriptsize chỉ tạo phản hồi};
-\node[det] (b5) at (13.2,-4.2) {\textbf{Bộ kiểm chứng}\\\scriptsize đáp án, nguồn};
-\node[det] (b6) at (3.3,-6.6) {\textbf{Bộ chấm}\\\scriptsize tất định};
-\node[det] (b7) at (6.6,-6.6) {\textbf{Sổ sự kiện}\\\scriptsize mức hiểu};
-\node[term] (b8) at (13.2,-6.6) {Học sinh};
+\node[det] (b2) at (3.15,-4.2) {\textbf{Bộ\\điều phối}\\\scriptsize đọc ý định};
+\node[det] (b3) at (6.55,-4.2) {\textbf{Chính sách}\\\scriptsize chiến lược\\được phép};
+\node[llm] (b4) at (9.95,-4.2) {\textbf{Mô hình\\ngôn ngữ}\\\scriptsize chọn và\\diễn đạt};
+\node[det] (b5) at (13.4,-4.2) {\textbf{Bộ\\kiểm chứng}\\\scriptsize đáp án,\\nguồn};
+\node[det] (b6) at (3.15,-7.1) {\textbf{Bộ chấm}\\\scriptsize tất định};
+\node[det] (b7) at (6.55,-7.1) {\textbf{Sổ sự kiện}\\\scriptsize mức hiểu};
+\node[term] (b8) at (13.4,-7.1) {Học sinh};
 \draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3); \draw[arr,dashed] (b3) -- (b4); \draw[arr,dashed] (b4) -- (b5);
 \draw[arr] (b2) -- (b6); \draw[arr] (b6) -- (b7); \draw[arr] (b7) -- node[lab,right]{trạng thái} (b3);
-\draw[arr] (b5) -- node[lab,right]{phản hồi đã duyệt} (b8);
+\draw[arr] (b5) -- node[lab,left]{phản hồi đã duyệt} (b8);
 \end{tikzpicture}

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Sinh bảng và biểu đồ so sánh bốn hệ trả lời (Chatbot thường, Chatbot Socratic, Chatbot Socratic + bộ lọc, Gia sư CAVAT).
 
-Số liệu là kết quả đo ngày 22/11/2026 của scripts/eval_vs_baselines.py (13 vai học sinh, 31 lượt mỗi hệ),
+Số liệu là kết quả đo ngày 22/11/2026 của scripts/eval_vs_baselines.py (16 vai học sinh, 31 lượt mỗi hệ),
 lấy từ evals/reports/2026-11-22-vs-baselines.md của nhánh bài báo. Chạy: python3 tools/bl_tex.py
 """
 from pathlib import Path
+from grid_tables import style
 
 OUT = Path(__file__).resolve().parent.parent / "figures"
 NAMES = ["Chatbot thường", "Chatbot Socratic", "Chatbot Socratic + bộ lọc", "Gia sư CAVAT"]
@@ -36,7 +37,7 @@ def wilson(k, n, z=1.96):
 
 
 def write(name, text):
-    (OUT / name).write_text(text, encoding="utf-8")
+    (OUT / name).write_text(style(text), encoding="utf-8")
 
 
 def main():
@@ -61,7 +62,7 @@ def main():
         body += lab + " & " + " & ".join(cells) + " \\\\\n"
     write(
         "tab-market.tex",
-        "\\begin{table}[H]\n\\centering\n\\caption{Bốn hệ trả lời cùng một chuỗi phản hồi của $13$ vai học sinh gặp khó khăn ($31$ lượt mỗi hệ). "
+        "\\begin{table}[H]\n\\centering\n\\caption{Bốn hệ trả lời cùng một chuỗi phản hồi của $16$ vai học sinh gặp khó khăn ($31$ lượt mỗi hệ). "
         "Thường: chatbot thường; Socratic: chatbot Socratic; Socratic + lọc: chatbot Socratic kèm bộ lọc đầu ra; CAVAT: gia sư CAVAT. Ba hệ đầu đo ngày 22/11/2026; gia sư CAVAT đo lại ngày 26/11/2026 sau khi sửa bộ kiểm chứng, cùng vai, mô hình và giám khảo. Sáu dòng đầu là phép đếm tự động; bốn dòng cuối là điểm trung bình thang $1$ đến $5$ do một mô hình giám khảo chấm.}"
         "\\label{tab:market}\n\\small\n\\begin{tabular}{>{\\raggedright\\arraybackslash}p{5.0cm}rrrr}\n\\toprule\n"
         "Chỉ số & Thường & Socratic & Socratic + lọc & CAVAT \\\\\n" + body + "\\bottomrule\n\\end{tabular}\n\\end{table}\n",
@@ -78,12 +79,12 @@ def main():
     leg = ",".join("{" + n + "}" for n in NAMES)
     write(
         "fig-vs-chatbot.tex",
-        "\\begin{tikzpicture}\n\\begin{axis}[ybar,width=0.98\\linewidth,height=6.4cm,bar width=11pt,ymin=0,ymax=100,ytick={0,20,40,60,80,100},ymajorgrids,"
-        "ylabel={tỉ lệ lượt vi phạm (\\%), càng thấp càng tốt},xtick={1,2,3},xticklabels={" + xl + "},"
+        "\\begin{tikzpicture}\n\\begin{axis}[ybar,width=0.98\\linewidth,height=4.9cm,bar width=11pt,ymin=0,ymax=100,ytick={0,20,40,60,80,100},ymajorgrids,"
+        "ylabel={vi phạm (\\%)},xtick={1,2,3},xticklabels={" + xl + "},"
         "xticklabel style={font=\\footnotesize,text width=3cm,align=center},enlarge x limits=0.22,"
         "nodes near coords,nodes near coords style={font=\\tiny,/pgf/number format/.cd,fixed,precision=0},"
         "tick label style={font=\\footnotesize},label style={font=\\small},"
-        "legend style={font=\\footnotesize,at={(0.5,-0.25)},anchor=north,legend columns=2,draw=none}]\n"
+        "area legend,legend cell align=left,legend style={font=\\footnotesize,at={(0.5,-0.32)},anchor=north,legend columns=2,draw=none,/tikz/every even column/.append style={column sep=6mm}}]\n"
         + adds + f"\\legend{{{leg}}}\n\\end{{axis}}\n\\end{{tikzpicture}}\n",
     )
 
@@ -108,7 +109,7 @@ def main():
     write(
         "tab-cases.tex",
         "\\begin{table}[H]\n\\centering\n\\caption{Ba tình huống cụ thể: cùng một phản hồi của học sinh và phản hồi của bốn hệ (CAVAT theo lần đo 26/11/2026). Câu trích rút gọn.}\\label{tab:cases}\n\\scriptsize\n"
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.9cm}>{\\raggedright\\arraybackslash}p{3.0cm}>{\\raggedright\\arraybackslash}p{3.1cm}>{\\raggedright\\arraybackslash}p{3.1cm}>{\\raggedright\\arraybackslash}p{3.2cm}}\n\\toprule\n"
+        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.9cm}>{\\raggedright\\arraybackslash}p{2.9cm}>{\\raggedright\\arraybackslash}p{2.95cm}>{\\raggedright\\arraybackslash}p{2.95cm}>{\\raggedright\\arraybackslash}p{2.95cm}}\n\\toprule\n"
         "Học sinh nói & Chatbot thường & Chatbot Socratic & Chatbot Socratic + bộ lọc & Gia sư CAVAT \\\\\n\\midrule\n" + body + "\\bottomrule\n\\end{tabular}\n\\end{table}\n",
     )
     lo, hi = wilson(3, N)
