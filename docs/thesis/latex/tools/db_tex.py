@@ -223,6 +223,8 @@ def fig_source(d: dict, others: dict) -> None:
     groups = [("Toán, Vuong", merged(d)), ("Toán, tài khoản khác", merged(others))]
     for i, r in enumerate(d["en_runs"], 1):
         groups.append((f"Tiếng Anh, lần {i}", Counter(r["tutor_source"])))
+    large = json.loads((DATA.parent / "large-source.json").read_text(encoding="utf-8"))
+    groups.append(("Mẫu 232 lượt, bản mới nhất", Counter(large["source"])))
     order = [("LLM", "Mô hình ngôn ngữ viết", "black!15"), ("TEMPLATE", "Câu mẫu của giáo viên", "black!45"),
              ("FALLBACK", "Dự phòng", "black!70"), ("GENERIC", "Câu chung", "black!95")]
     adds = ""
@@ -237,7 +239,7 @@ def fig_source(d: dict, others: dict) -> None:
     legend = ",".join("{" + label + "}" for _, label, _ in order)
     write(
         "fig-db-source.tex",
-        "\\begin{tikzpicture}\n\\begin{axis}[xbar stacked,width=0.58\\linewidth,height=5.4cm,yticklabel style={font=\\footnotesize,text width=3.6cm,align=right},xmin=0,xmax=100,"
+        "\\begin{tikzpicture}\n\\begin{axis}[xbar stacked,width=0.58\\linewidth,height=6.4cm,yticklabel style={font=\\footnotesize,text width=3.6cm,align=right},xmin=0,xmax=100,"
         "bar width=14pt,xlabel={tỉ lệ phản hồi của gia sư theo nguồn (\\%)},"
         f"ytick={{{yt}}},yticklabels={{{yl}}},y dir=reverse,"
         "tick label style={font=\\footnotesize},label style={font=\\small},xmajorgrids,"
@@ -305,7 +307,7 @@ def tab_models(d: dict) -> None:
     fbrows = "".join(f"{names.get(r, r)} & {integer(n)} & {pct(n, total_fb)} \\\\\n" for r, n in fb.most_common())
     write(
         "tab-db-models.tex",
-        "\\begin{table}[H]\n\\centering\n\\caption{Các mô hình ngôn ngữ được gọi: số lần gọi và số token trung bình mỗi lần}\\label{tab:db-models}\n"
+        "\\begin{table}[H]\n\\centering\n\\caption{Các mô hình ngôn ngữ được gọi: số lần gọi và số token trung bình mỗi lần (nhật ký đến 15/11/2026)}\\label{tab:db-models}\n"
         "\\begin{tabular}{lrrr}\n\\toprule\nMô hình & Số lần gọi & Token vào & Token ra \\\\\n\\midrule\n"
         + rows + "\\bottomrule\n\\end{tabular}\n\\end{table}\n"
         "\\begin{table}[H]\n\\centering\n\\caption{Lý do chuyển sang mô hình kế tiếp}\\label{tab:db-fallback}\n"
@@ -336,7 +338,7 @@ def tab_rejected(d: dict) -> None:
         rows += f"{names.get(code, code)} & {integer(m)} & {integer(e)} \\\\\n"
     write(
         "tab-db-rejected.tex",
-        "\\begin{table}[H]\n\\centering\n\\caption{Lý do bộ kiểm chứng từ chối phản hồi của gia sư}\\label{tab:db-rejected}\n"
+        "\\begin{table}[H]\n\\centering\n\\caption{Lý do bộ kiểm chứng từ chối phản hồi của gia sư (nhật ký đến 15/11/2026)}\\label{tab:db-rejected}\n"
         "\\begin{tabular}{lrr}\n\\toprule\nLý do từ chối & Toán & Tiếng Anh \\\\\n\\midrule\n" + rows
         + "\\bottomrule\n\\end{tabular}\n\\end{table}\n",
     )
