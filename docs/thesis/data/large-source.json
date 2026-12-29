@@ -1,0 +1,12 @@
+{
+ "note": "CAVAT on large-scenarios/2.0: scripted student lines run through the command line, not real sessions",
+ "measured": "2026-12-06/07",
+ "turns": 232,
+ "source": {
+  "LLM": 176,
+  "TEMPLATE": 56
+ },
+ "template_after_rejected_draft": 48,
+ "turns_with_a_rejected_draft": 84,
+ "turns_with_an_answer_leaking_draft_blocked": 23
+}
